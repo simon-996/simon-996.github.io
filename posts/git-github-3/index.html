@@ -1,0 +1,987 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Git 与 GitHub 入门（三）：多人协作、分支与 PR | Simon's Blog</title><meta name="author" content="Simon"><meta name="copyright" content="Simon"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="这是“Git 与 GitHub 入门”系列的第三篇，也是最重要的一篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR（本篇）   前两篇我们搞清楚了存档（commit）、云存档（GitHub）、组织和仓库。现在大家都在同一个组织、同一个仓库里了。这一篇解决最核心的问题：几个人怎么同时改一个仓库，还不打架？ 如果大家都直接改，会">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Git 与 GitHub 入门（三）：多人协作、分支与 PR">
+<meta property="og:url" content="https://blog.simon996.com/posts/git-github-3/index.html">
+<meta property="og:site_name" content="Simon&#39;s Blog">
+<meta property="og:description" content="这是“Git 与 GitHub 入门”系列的第三篇，也是最重要的一篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR（本篇）   前两篇我们搞清楚了存档（commit）、云存档（GitHub）、组织和仓库。现在大家都在同一个组织、同一个仓库里了。这一篇解决最核心的问题：几个人怎么同时改一个仓库，还不打架？ 如果大家都直接改，会">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg">
+<meta property="article:published_time" content="2026-12-13T12:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T03:04:18.846Z">
+<meta property="article:author" content="Simon">
+<meta property="article:tag" content="Git">
+<meta property="article:tag" content="GitHub">
+<meta property="article:tag" content="AI编程">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Git 与 GitHub 入门（三）：多人协作、分支与 PR",
+  "url": "https://blog.simon996.com/posts/git-github-3/",
+  "image": "https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg",
+  "datePublished": "2026-12-13T12:20:00.000Z",
+  "dateModified": "2026-12-14T03:04:18.846Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Simon",
+      "url": "https://blog.simon996.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><link rel="canonical" href="https://blog.simon996.com/posts/git-github-3/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Git 与 GitHub 入门（三）：多人协作、分支与 PR',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Simon's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">Git 与 GitHub 入门（三）：多人协作、分支与 PR</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Git 与 GitHub 入门（三）：多人协作、分支与 PR</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-14T03:04:18.846Z" title="更新于 2026-12-14 11:04:18">2026-12-14</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E5%85%B7/">工具</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p>这是“Git 与 GitHub 入门”系列的第三篇，也是最重要的一篇。</p>
+<ul>
+<li><a href="/posts/git-github-1/">第一篇：Git 和 GitHub 是什么</a></li>
+<li><a href="/posts/git-github-2/">第二篇：GitHub 账号、组织与仓库</a></li>
+<li><strong>第三篇：多人协作、分支与 PR</strong>（本篇）</li>
+</ul>
+</blockquote>
+<p>前两篇我们搞清楚了存档（commit）、云存档（GitHub）、组织和仓库。现在大家都在同一个组织、同一个仓库里了。这一篇解决最核心的问题：<strong>几个人怎么同时改一个仓库，还不打架？</strong></p>
+<h2 id="如果大家都直接改，会发生什么-💥"><a href="#如果大家都直接改，会发生什么-💥" class="headerlink" title="如果大家都直接改，会发生什么 💥"></a>如果大家都直接改，会发生什么 💥</h2><p>假设小明、小红、小刚三个人一起做一个网站，大家都直接在同一份代码上改，然后上传：</p>
+<ul>
+<li>小明改了首页，上传了；小红没同步，在旧版本上改完也上传了 —— <strong>小明的改动可能被冲掉</strong>。</li>
+<li>小刚让 AI 改了一大堆代码，没测试就上传了 —— <strong>整个网站跑不起来，所有人都被卡住</strong>。</li>
+<li>网站坏了，大家互相问“谁改的？改了啥？”—— <strong>没人说得清</strong>。</li>
+</ul>
+<p>就像三个人同时在<strong>同一份 Word 文档</strong>上直接改，还没有修订记录，最后一定是一团糟。</p>
+<p>我们需要的是一套规矩：<strong>每个人在自己的草稿上改，改完提交申请，审核通过了才能写进正式版。</strong></p>
+<p>这套规矩就是：<strong>分支（Branch）+ PR（Pull Request）</strong>。</p>
+<h2 id="分支：复印一份草稿来改-🌿"><a href="#分支：复印一份草稿来改-🌿" class="headerlink" title="分支：复印一份草稿来改 🌿"></a>分支：复印一份草稿来改 🌿</h2><h3 id="main：正式版"><a href="#main：正式版" class="headerlink" title="main：正式版"></a>main：正式版</h3><p>每个仓库都有一条主分支，一般叫 <strong>main</strong>。它就是<strong>正式出版的版本</strong>，要求永远是能正常运行的。</p>
+<h3 id="分支：你的私人草稿"><a href="#分支：你的私人草稿" class="headerlink" title="分支：你的私人草稿"></a>分支：你的私人草稿</h3><p><strong>分支</strong>就像把正式版<strong>复印一份</strong>，你在复印件上随便改、随便存档，怎么折腾都不影响正式版和别人。</p>
+<p>继续用游戏类比：分支就像<strong>开一个新的存档位</strong>，从当前进度分出去，在新存档位里随便尝试，主线存档不受影响。</p>
+<pre><code class="highlight mermaid">gitGraph
+    commit id: &quot;项目初始化&quot;
+    commit id: &quot;完成首页&quot;
+    branch feat-login
+    checkout feat-login
+    commit id: &quot;登录页面&quot;
+    checkout main
+    branch feat-about
+    checkout feat-about
+    commit id: &quot;关于页面&quot;
+    checkout feat-login
+    commit id: &quot;登录校验&quot;
+    checkout main
+    merge feat-login
+    merge feat-about</code></pre>
+
+<p>上图中：小明从 main 分出 <code>feat-login</code> 分支做登录页，小红分出 <code>feat-about</code> 分支做关于页面，两个人互不干扰，做完之后再分别<strong>合并（merge）</strong>回 main。</p>
+<h3 id="分支使用原则"><a href="#分支使用原则" class="headerlink" title="分支使用原则"></a>分支使用原则</h3><ul>
+<li><strong>一个任务一个分支</strong>：做登录页就开一个登录页的分支，修一个 bug 就开一个修 bug 的分支。</li>
+<li><strong>从最新的 main 分出来</strong>：开分支前先同步最新的 main，否则你是在旧版本上干活。</li>
+<li><strong>起个看得懂的名字</strong>：推荐 <code>类型-做什么</code> 的格式，用英文小写和短横线：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>意思</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>feat</code></td>
+<td>新功能（feature）</td>
+<td><code>feat-login</code>、<code>feat-user-avatar</code></td>
+</tr>
+<tr>
+<td><code>fix</code></td>
+<td>修复问题</td>
+<td><code>fix-login-button</code></td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>修改文档</td>
+<td><code>docs-readme</code></td>
+</tr>
+</tbody></table>
+<p>在 GitHub 仓库的 <strong>Branches</strong> 页面，可以看到默认分支（这里叫 <code>master</code>，和 <code>main</code> 是一个意思）和其他正在进行中的分支：</p>
+<p><img src="/posts/git-github-3/branches.png" alt="GitHub 的分支列表"></p>
+<h2 id="PR：提交“改稿申请单”-📮"><a href="#PR：提交“改稿申请单”-📮" class="headerlink" title="PR：提交“改稿申请单” 📮"></a>PR：提交“改稿申请单” 📮</h2><p>草稿改好了，怎么把它变成正式版？不能自己直接往 main 里塞，而是要提交一个 <strong>PR（Pull Request，拉取请求）</strong>。</p>
+<p><strong>PR 就是一张“改稿申请单”</strong>：</p>
+<blockquote>
+<p>“我在 <code>feat-login</code> 分支上做好了登录页面，申请把它合并到 main 里，请大家审核。”</p>
+</blockquote>
+<p>就像出版社里，作者交稿给编辑，<strong>编辑审核通过后才能付印</strong>。</p>
+<h3 id="一个-PR-里有什么"><a href="#一个-PR-里有什么" class="headerlink" title="一个 PR 里有什么"></a>一个 PR 里有什么</h3><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>类比</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题</td>
+<td>申请单标题</td>
+<td>一句话说清楚做了什么，比如“新增登录页面”</td>
+</tr>
+<tr>
+<td>描述</td>
+<td>申请理由</td>
+<td>做了什么、为什么做、怎么测试的，最好附上截图</td>
+</tr>
+<tr>
+<td>Commits</td>
+<td>草稿的存档记录</td>
+<td>这个分支上的所有存档</td>
+</tr>
+<tr>
+<td>Files changed</td>
+<td>修订标记</td>
+<td>具体改了哪些文件、哪几行（红色删除，绿色新增）</td>
+</tr>
+<tr>
+<td>Conversation</td>
+<td>审稿意见区</td>
+<td>大家可以在这里讨论，也可以针对某一行代码评论</td>
+</tr>
+<tr>
+<td>Checks</td>
+<td>自动质检</td>
+<td>如果配置了自动检查，会显示是否通过</td>
+</tr>
+</tbody></table>
+<p>下图是一个真实的 PR：标题下方紫色的 <strong>Merged</strong> 表示已经合并，旁边写着“把 <code>cache-mtime</code> 分支的 1 个存档合并进了 <code>master</code>”。下面是 Conversation &#x2F; Commits &#x2F; Checks &#x2F; Files changed 几个标签页，右侧的 Reviewers 显示两位审核人都已经打勾通过。</p>
+<p><img src="/posts/git-github-3/pr-conversation.png" alt="一个已合并的 PR"></p>
+<p>点开 <strong>Files changed</strong>，就是这个 PR 的修订标记，审核人主要就是看这里：</p>
+<p><img src="/posts/git-github-3/pr-files.png" alt="PR 的 Files changed 页面"></p>
+<h3 id="一个好-PR-的标准"><a href="#一个好-PR-的标准" class="headerlink" title="一个好 PR 的标准"></a>一个好 PR 的标准</h3><ul>
+<li><strong>小</strong>：一个 PR 只做一件事。改了 30 个文件、包含 5 个功能的 PR，没人审得动。</li>
+<li><strong>描述清楚</strong>：别人不用问你，看描述就知道你干了什么。</li>
+<li><strong>自己先测过</strong>：提 PR 之前，自己先运行一遍，确认能用。</li>
+</ul>
+<blockquote>
+<p>💡 写 PR 描述正好是 AI 擅长的事，可以让它根据改动帮你写，你再检查一下。</p>
+</blockquote>
+<blockquote>
+<p>💡 还没做完，但想先让大家看看方向对不对？可以创建 <strong>Draft PR（草稿 PR）</strong>，相当于“征求意见稿”，明确告诉大家“还没写完，先别合并”。</p>
+</blockquote>
+<h2 id="Code-Review：审稿-🔍"><a href="#Code-Review：审稿-🔍" class="headerlink" title="Code Review：审稿 🔍"></a>Code Review：审稿 🔍</h2><p>PR 提交后，需要其他同学来<strong>审核（Review）</strong>。审核人看完之后，可以给出三种结论：</p>
+<table>
+<thead>
+<tr>
+<th>结论</th>
+<th>意思</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Comment</td>
+<td>只是评论，提问题或建议</td>
+<td>编辑在稿子旁边写批注</td>
+</tr>
+<tr>
+<td>Approve</td>
+<td>审核通过，可以合并</td>
+<td>编辑签字：同意付印</td>
+</tr>
+<tr>
+<td>Request changes</td>
+<td>需要修改后才能合并</td>
+<td>编辑退稿：改完再交</td>
+</tr>
+</tbody></table>
+<p>如果被要求修改，<strong>不需要重新提 PR</strong>。只要在原来的分支上继续修改、存档、上传，PR 会自动更新。</p>
+<p>下图是 PR 页面底部的时间线：两位同学先后 <strong>approved these changes</strong>（审核通过），然后作者把它合并进了 <code>master</code>，最后删除了用完的分支 —— 正好是一次完整的“审稿 → 付印 → 收尾”。</p>
+<p><img src="/posts/git-github-3/pr-review.png" alt="PR 时间线：审核通过、合并、删除分支"></p>
+<h3 id="小白也能做-Review"><a href="#小白也能做-Review" class="headerlink" title="小白也能做 Review"></a>小白也能做 Review</h3><p>你可能会想：“我自己都不太懂代码，怎么审别人的？” 其实 Review 不只是挑代码毛病：</p>
+<ul>
+<li><strong>描述看得懂吗？</strong> 看不懂就问，这本身就是有价值的反馈。</li>
+<li><strong>跑起来试试</strong>：功能是不是像描述的那样工作？</li>
+<li><strong>有没有明显的问题</strong>：比如提交了密钥、上传了不该上传的文件、改了和这个任务无关的文件。</li>
+<li><strong>让 AI 帮你审</strong>：把 PR 的改动交给 AI，让它解释改了什么、有没有潜在问题。</li>
+</ul>
+<h3 id="Review-的心态"><a href="#Review-的心态" class="headerlink" title="Review 的心态"></a>Review 的心态</h3><ul>
+<li>审别人时：<strong>对事不对人</strong>，多用“这里是不是可以……”而不是“你这写的什么”。</li>
+<li>被审时：<strong>意见是针对代码，不是针对你</strong>。被提意见很正常，这是在帮你把东西做得更好。</li>
+</ul>
+<h2 id="合并：正式付印-✅"><a href="#合并：正式付印-✅" class="headerlink" title="合并：正式付印 ✅"></a>合并：正式付印 ✅</h2><p>审核通过后，就可以把 PR <strong>合并（Merge）</strong>进 main 了。GitHub 提供了三种合并方式：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>效果</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Create a merge commit</td>
+<td>保留分支上的所有存档，再加一条“合并”记录</td>
+<td>草稿本整本订进正式档案</td>
+</tr>
+<tr>
+<td><strong>Squash and merge</strong></td>
+<td>把分支上的所有存档<strong>压缩成一条</strong>，再放进 main</td>
+<td>草稿改了十遍，只把最终稿誊抄进正式档案</td>
+</tr>
+<tr>
+<td>Rebase and merge</td>
+<td>把分支上的存档逐条接到 main 后面</td>
+<td>把草稿逐页重新誊抄到正式档案末尾</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 新手团队建议统一用 <strong>Squash and merge</strong>：每个 PR 在 main 上只留一条记录，历史干净清晰。AI 写代码时经常会产生很多零碎的存档，压缩一下正好。</p>
+</blockquote>
+<p>合并之后，这个分支的使命就完成了，可以<strong>删除分支</strong>（GitHub 合并页面上会有删除按钮）。</p>
+<h2 id="完整流程走一遍-🔁"><a href="#完整流程走一遍-🔁" class="headerlink" title="完整流程走一遍 🔁"></a>完整流程走一遍 🔁</h2><p>把上面的内容串起来，就是团队协作的标准流程（也叫 GitHub Flow）。每一步后面附上你可以对 AI 说的话：</p>
+<pre><code class="highlight mermaid">flowchart TD
+    A[&quot;1. 同步最新的 main&quot;] --&gt; B[&quot;2. 新建分支&quot;]
+    B --&gt; C[&quot;3. 让 AI 改代码，测试，存档&quot;]
+    C --&gt; D[&quot;4. 上传分支到 GitHub&quot;]
+    D --&gt; E[&quot;5. 创建 PR&quot;]
+    E --&gt; F[&quot;6. 同学 Review&quot;]
+    F -- &quot;需要修改&quot; --&gt; C
+    F -- &quot;审核通过&quot; --&gt; G[&quot;7. 合并到 main&quot;]
+    G --&gt; H[&quot;8. 删除分支，回到第 1 步&quot;]</code></pre>
+
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+<th>可以对 AI 说</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>同步最新的 main</td>
+<td>“切换到 main 分支，拉取最新代码。”</td>
+</tr>
+<tr>
+<td>2</td>
+<td>新建分支</td>
+<td>“从 main 新建一个分支 <code>feat-login</code>，我要做登录页面。”</td>
+</tr>
+<tr>
+<td>3</td>
+<td>改代码、测试、存档</td>
+<td>“帮我实现登录页面……” 测试没问题后：“提交一下，提交信息写清楚。”</td>
+</tr>
+<tr>
+<td>4</td>
+<td>上传分支</td>
+<td>“把当前分支推送到 GitHub。”</td>
+</tr>
+<tr>
+<td>5</td>
+<td>创建 PR</td>
+<td>“帮我创建一个 PR 合并到 main，根据改动写好标题和描述。”</td>
+</tr>
+<tr>
+<td>6</td>
+<td>等待 Review、按意见修改</td>
+<td>“PR 里同学提了这些意见……帮我改一下，然后提交并推送。”</td>
+</tr>
+<tr>
+<td>7</td>
+<td>合并</td>
+<td>一般在 GitHub 网页上点按钮，由审核人或负责人合并</td>
+</tr>
+<tr>
+<td>8</td>
+<td>收尾</td>
+<td>“切回 main，拉取最新代码，删除本地的 <code>feat-login</code> 分支。”</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ 第 8 步很多同学会忘。合并之后不回到 main 同步，下一个任务就会在旧代码上开始，后面很容易出现冲突。</p>
+</blockquote>
+<h2 id="冲突：两个人改了同一句话-⚔️"><a href="#冲突：两个人改了同一句话-⚔️" class="headerlink" title="冲突：两个人改了同一句话 ⚔️"></a>冲突：两个人改了同一句话 ⚔️</h2><h3 id="冲突是怎么来的"><a href="#冲突是怎么来的" class="headerlink" title="冲突是怎么来的"></a>冲突是怎么来的</h3><p>小明和小红从同一版 main 分出去，<strong>两个人都改了同一个文件的同一行</strong>：</p>
+<ul>
+<li>小明把按钮文字改成了“登录”</li>
+<li>小红把按钮文字改成了“立即登录”</li>
+</ul>
+<p>小明的 PR 先合并了。等小红要合并时，Git 就犯难了：<strong>到底听谁的？</strong> 这就是<strong>冲突（Conflict）</strong>。</p>
+<blockquote>
+<p>冲突不是错误，也不是谁做错了什么，只是 Git 不敢替你们做决定，需要<strong>人来拍板</strong>。</p>
+</blockquote>
+<blockquote>
+<p>💡 如果两个人改的是<strong>不同文件</strong>，或者同一个文件的<strong>不同位置</strong>，Git 会自动合并，不会冲突。</p>
+</blockquote>
+<h3 id="冲突长什么样"><a href="#冲突长什么样" class="headerlink" title="冲突长什么样"></a>冲突长什么样</h3><p>出现冲突的文件里，会出现这样的标记：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span><br><span class="line">&lt;button&gt;立即登录&lt;/button&gt;</span><br><span class="line">=======</span><br><span class="line">&lt;button&gt;登录&lt;/button&gt;</span><br><span class="line">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span><br></pre></td></tr></table></figure>
+
+<p>意思是：<code>=======</code> 上面是<strong>你的版本</strong>，下面是<strong>另一边的版本</strong>，请决定保留哪个（或者两个结合一下），然后把这些符号删掉。</p>
+<h3 id="怎么解决"><a href="#怎么解决" class="headerlink" title="怎么解决"></a>怎么解决</h3><p>GitHub 的 PR 页面会提示“This branch has conflicts that must be resolved”。这时可以对 AI 说：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">我的 PR 和 main 有冲突。帮我把最新的 main 合并到当前分支，</span><br><span class="line">列出每一处冲突，解释两边分别改了什么，先不要自己决定保留哪个。</span><br></pre></td></tr></table></figure>
+
+<p>然后根据情况决定保留哪一边，<strong>拿不准就去问改了那段代码的同学</strong>。解决完后提交、推送，PR 里的冲突提示就会消失。</p>
+<blockquote>
+<p>⚠️ 不要让 AI 一键“全部保留我的版本”，那等于把队友的成果直接删掉了。</p>
+</blockquote>
+<h3 id="怎么减少冲突"><a href="#怎么减少冲突" class="headerlink" title="怎么减少冲突"></a>怎么减少冲突</h3><ul>
+<li><strong>勤同步</strong>：开工前先同步 main，分支开太久要及时把 main 的更新合并进来。</li>
+<li><strong>PR 小而快</strong>：分支存活时间越短，冲突越少。一个分支拖一个星期，基本必冲突。</li>
+<li><strong>分工明确</strong>：尽量别让两个人同时改同一个文件，开工前沟通一下。</li>
+</ul>
+<h2 id="给正式版上锁：保护-main-分支-🔒"><a href="#给正式版上锁：保护-main-分支-🔒" class="headerlink" title="给正式版上锁：保护 main 分支 🔒"></a>给正式版上锁：保护 main 分支 🔒</h2><p>光靠大家自觉是不够的，总有人会手滑（或者 AI 手滑）直接往 main 上传代码。组织管理员可以在仓库的 <strong>Settings</strong> 里给 main 分支设置保护规则：</p>
+<ul>
+<li><strong>禁止直接推送到 main</strong>：所有修改必须通过 PR。</li>
+<li><strong>合并前至少需要 1 人 Approve</strong>：没人审核过就不能合并。</li>
+<li><strong>禁止强制推送（force push）</strong>：防止有人把云端历史覆盖掉。</li>
+</ul>
+<p>就像正式档案柜上了锁，<strong>只有走完审批流程才能放进去</strong>。</p>
+<blockquote>
+<p>⚠️ GitHub 免费版组织中，<strong>私有仓库</strong>不能使用分支保护功能（公开仓库可以）。如果你们是私有仓库又没有升级套餐，就更要靠团队约定和下面的 AI 规则文件来保证流程。老师和学生可以了解一下 GitHub Education，符合条件可以免费使用更高级的套餐。</p>
+</blockquote>
+<h2 id="Issue：任务便利贴-📌"><a href="#Issue：任务便利贴-📌" class="headerlink" title="Issue：任务便利贴 📌"></a>Issue：任务便利贴 📌</h2><p><strong>Issue</strong> 是仓库里的任务白板，每一个 Issue 就是一张便利贴，可以用来：</p>
+<ul>
+<li><strong>报 bug</strong>：“点击登录按钮没反应”</li>
+<li><strong>提需求</strong>：“希望增加夜间模式”</li>
+<li><strong>分配任务</strong>：通过 <strong>Assignees</strong> 指定谁来做，通过 <strong>Labels</strong> 打上 <code>bug</code>、<code>新功能</code> 之类的标签</li>
+</ul>
+<p><img src="/posts/git-github-3/issues.png" alt="GitHub 的 Issue 列表"></p>
+<p>每个 Issue 都有一个编号，比如 <code>#12</code>。在 PR 的描述里写上：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Closes #12</span><br></pre></td></tr></table></figure>
+
+<p>当这个 PR 合并到 main 之后，12 号 Issue 就会<strong>自动关闭</strong>。这样任务和代码就关联起来了：一个 Issue 对应一个分支、一个 PR，清清楚楚。</p>
+<blockquote>
+<p>💡 任务多了之后，还可以用 GitHub 的 <strong>Projects</strong> 做成看板（待办 &#x2F; 进行中 &#x2F; 已完成），类似把便利贴贴在白板上分栏管理。</p>
+</blockquote>
+<h2 id="其他你会遇到的功能"><a href="#其他你会遇到的功能" class="headerlink" title="其他你会遇到的功能"></a>其他你会遇到的功能</h2><h3 id="Fork：把整本书复印回家"><a href="#Fork：把整本书复印回家" class="headerlink" title="Fork：把整本书复印回家"></a>Fork：把整本书复印回家</h3><p><strong>Fork</strong> 是把别人的仓库<strong>完整复制一份到你自己的账号下</strong>。</p>
+<ul>
+<li>适用场景：你<strong>没有</strong>这个仓库的修改权限，比如想给某个开源项目贡献代码。先 Fork 到自己名下，改完再向原仓库提 PR。</li>
+<li>我们的场景：大家都在同一个组织里，都有 Write 权限，<strong>直接在原仓库开分支就行，不需要 Fork</strong>。</li>
+</ul>
+<h3 id="Actions：自动化机器人"><a href="#Actions：自动化机器人" class="headerlink" title="Actions：自动化机器人"></a>Actions：自动化机器人</h3><p><strong>GitHub Actions</strong> 可以理解为仓库里的<strong>自动化机器人</strong>：每次有人提交 PR，它可以自动帮你运行检查、跑测试，甚至自动部署网站。结果会显示在 PR 的 Checks 区域。入门阶段知道有这个东西就行。</p>
+<h2 id="AI-协作专属建议-🤖"><a href="#AI-协作专属建议-🤖" class="headerlink" title="AI 协作专属建议 🤖"></a>AI 协作专属建议 🤖</h2><h3 id="1-给-AI-写一份“员工手册”"><a href="#1-给-AI-写一份“员工手册”" class="headerlink" title="1. 给 AI 写一份“员工手册”"></a>1. 给 AI 写一份“员工手册”</h3><p>大多数 AI 编程工具会自动读取项目根目录下的规则文件，比如 <code>AGENTS.md</code>（Claude Code 读的是 <code>CLAUDE.md</code>）。把团队的 Git 规则写进去，AI 每次干活都会自觉遵守：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="section"># 团队协作规则</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">-</span> 不要直接在 main 分支上修改和提交代码</span><br><span class="line"><span class="bullet">-</span> 开始新任务前：先切换到 main 并拉取最新代码，再从 main 新建分支</span><br><span class="line"><span class="bullet">-</span> 分支命名：feat-功能名 / fix-问题名，使用英文小写和短横线</span><br><span class="line"><span class="bullet">-</span> commit message 用中文，一句话说清楚做了什么</span><br><span class="line"><span class="bullet">-</span> 不要提交 .env、API Key、密码等敏感信息</span><br><span class="line"><span class="bullet">-</span> 不要执行 git push --force、git reset --hard 等危险命令，除非我明确同意</span><br><span class="line"><span class="bullet">-</span> 完成后推送分支并创建 PR，PR 描述包含：做了什么、为什么、怎么测试</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-认识几个危险命令"><a href="#2-认识几个危险命令" class="headerlink" title="2. 认识几个危险命令"></a>2. 认识几个危险命令</h3><p>AI 有时候为了“解决问题”会使用一些危险命令。看到下面这些，<strong>先停下来问清楚</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>危险在哪</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>git push --force</code></td>
+<td>强行用你的版本<strong>覆盖</strong>云端，可能把别人的代码冲掉</td>
+</tr>
+<tr>
+<td><code>git reset --hard</code></td>
+<td>丢弃所有<strong>没存档</strong>的改动，找不回来</td>
+</tr>
+<tr>
+<td><code>git clean -fd</code></td>
+<td>删除所有<strong>没被 Git 管理</strong>的新文件</td>
+</tr>
+<tr>
+<td><code>git checkout .</code> &#x2F; <code>git restore .</code></td>
+<td>放弃所有没存档的改动</td>
+</tr>
+<tr>
+<td><code>git branch -D</code></td>
+<td>强制删除分支，哪怕上面的内容还没合并</td>
+</tr>
+</tbody></table>
+<h3 id="3-AI-写的代码，你要负责"><a href="#3-AI-写的代码，你要负责" class="headerlink" title="3. AI 写的代码，你要负责"></a>3. AI 写的代码，你要负责</h3><p>PR 上写的是你的名字，不是 AI 的。提 PR 之前：</p>
+<ul>
+<li><strong>自己运行过</strong>，确认功能正常</li>
+<li><strong>看过 diff</strong>，大概知道改了哪些文件、为什么改</li>
+<li><strong>删掉无关改动</strong>：AI 经常“顺手”改一些和任务无关的地方，让它恢复原样</li>
+</ul>
+<h2 id="常见问题-FAQ-❓"><a href="#常见问题-FAQ-❓" class="headerlink" title="常见问题 FAQ ❓"></a>常见问题 FAQ ❓</h2><p><strong>Q：推送时报错 <code>rejected</code>，提示远程仓库有我本地没有的内容？</strong></p>
+<p>云端有别人的新存档，你本地还没同步。对 AI 说：“先拉取远程的最新代码再推送。” 如果出现冲突，按上面冲突的部分处理。<strong>千万不要用 <code>--force</code> 强推。</strong></p>
+<p><strong>Q：报错 <code>Permission denied</code> 或 <code>403</code>？</strong></p>
+<p>一般是权限问题：检查是否接受了组织邀请、是否有这个仓库的 Write 权限、电脑上登录的是不是自己的 GitHub 账号。</p>
+<p><strong>Q：不小心直接在 main 上改了代码，甚至已经存档了？</strong></p>
+<p>如果还<strong>没推送</strong>，问题不大，对 AI 说：“我不小心在 main 上做了改动，帮我把这些改动移到一个新分支 <code>feat-xxx</code> 上，并把本地 main 恢复成和远程一致。”</p>
+<p><strong>Q：我的 PR 显示有冲突，没法合并？</strong></p>
+<p>对 AI 说：“把最新的 main 合并到当前分支，帮我解决冲突，每一处冲突都先给我解释。” 解决后推送即可。</p>
+<p><strong>Q：PR 合并了，接下来干嘛？</strong></p>
+<p>切回 main，拉取最新代码，删掉旧分支，再为下一个任务开新分支。</p>
+<p><strong>Q：不小心把密钥推送到 GitHub 了？</strong></p>
+<p><strong>第一时间去对应平台作废这个密钥并重新生成</strong>，然后再处理代码。删掉文件重新提交是不够的，历史存档里依然能找到。</p>
+<h2 id="命令速查表-📋"><a href="#命令速查表-📋" class="headerlink" title="命令速查表 📋"></a>命令速查表 📋</h2><p>整个系列提到的命令汇总。再强调一次：<strong>不用背，看懂 AI 在干什么就行</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>意思</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>git clone</code></td>
+<td>把远程仓库下载到本地</td>
+<td>第一次下载云存档</td>
+</tr>
+<tr>
+<td><code>git status</code></td>
+<td>查看当前状态</td>
+<td>看看桌上摊了哪些东西</td>
+</tr>
+<tr>
+<td><code>git diff</code></td>
+<td>查看具体改动</td>
+<td>修订模式的红绿标记</td>
+</tr>
+<tr>
+<td><code>git add</code></td>
+<td>把改动放进暂存区</td>
+<td>装进快递箱</td>
+</tr>
+<tr>
+<td><code>git commit</code></td>
+<td>存档</td>
+<td>封箱贴单</td>
+</tr>
+<tr>
+<td><code>git log</code></td>
+<td>查看存档历史</td>
+<td>翻存档列表</td>
+</tr>
+<tr>
+<td><code>git push</code></td>
+<td>上传到远程</td>
+<td>上传云存档</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>从远程拉取更新</td>
+<td>同步队友的进度</td>
+</tr>
+<tr>
+<td><code>git branch</code></td>
+<td>查看 &#x2F; 新建 &#x2F; 删除分支</td>
+<td>管理草稿复印件</td>
+</tr>
+<tr>
+<td><code>git switch</code> &#x2F; <code>git checkout</code></td>
+<td>切换分支</td>
+<td>拿起另一份草稿</td>
+</tr>
+<tr>
+<td><code>git merge</code></td>
+<td>合并分支</td>
+<td>把草稿内容并入另一份</td>
+</tr>
+</tbody></table>
+<h2 id="课后练习：提交你的第一个-PR-🎯"><a href="#课后练习：提交你的第一个-PR-🎯" class="headerlink" title="课后练习：提交你的第一个 PR 🎯"></a>课后练习：提交你的第一个 PR 🎯</h2><p>光看不练假把式。用团队仓库完成下面这个练习，把整个流程走一遍：</p>
+<ol>
+<li>接受组织邀请，把练习仓库克隆到自己电脑上</li>
+<li>从最新的 main 新建一个分支，名字叫 <code>add-你的名字拼音</code>，比如 <code>add-xiaoming</code></li>
+<li>在仓库的 <code>members.md</code> 文件里加一行：你的名字 + 一句自我介绍</li>
+<li>存档，并推送分支到 GitHub</li>
+<li>创建 PR，标题写“添加成员：你的名字”</li>
+<li>找一位同学 Review 你的 PR，同时你也 Review 一位同学的 PR</li>
+<li>审核通过后合并（大概率会遇到冲突，因为大家都在改同一个文件 —— 这正是练习的一部分！）</li>
+<li>切回 main，拉取最新代码，确认能看到所有人的名字</li>
+</ol>
+<p>全部都可以让 AI 帮你完成，但每一步你都要说得出：<strong>现在在干什么，为什么要这么做</strong>。</p>
+<h2 id="系列总结-🎉"><a href="#系列总结-🎉" class="headerlink" title="系列总结 🎉"></a>系列总结 🎉</h2><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>一句话</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Git</td>
+<td>给代码存档的工具</td>
+</tr>
+<tr>
+<td>commit</td>
+<td>存一次档</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>云存档 + 联机大厅</td>
+</tr>
+<tr>
+<td>组织</td>
+<td>团队的公司，项目属于团队</td>
+</tr>
+<tr>
+<td>仓库</td>
+<td>项目的办公室</td>
+</tr>
+<tr>
+<td>分支</td>
+<td>复印一份草稿来改</td>
+</tr>
+<tr>
+<td>PR</td>
+<td>改稿申请单</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>审稿</td>
+</tr>
+<tr>
+<td>merge</td>
+<td>审核通过，正式付印</td>
+</tr>
+<tr>
+<td>冲突</td>
+<td>两个人改了同一句话，需要人来拍板</td>
+</tr>
+<tr>
+<td>Issue</td>
+<td>任务便利贴</td>
+</tr>
+</tbody></table>
+<p>记住团队协作的口诀：</p>
+<blockquote>
+<p><strong>先同步，开分支；勤存档，提 PR；有人审，再合并；合并完，回 main。</strong></p>
+</blockquote>
+<p>有了 Git 和 GitHub，你就可以放心大胆地让 AI 写代码、和同学们一起做项目了。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://blog.simon996.com">Simon</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://blog.simon996.com/posts/git-github-3/">https://blog.simon996.com/posts/git-github-3/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://blog.simon996.com" target="_blank">Simon's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Git/">Git</a><a class="post-meta__tags" href="/tags/GitHub/">GitHub</a><a class="post-meta__tags" href="/tags/AI%E7%BC%96%E7%A8%8B/">AI编程</a></div><div class="post-share"><div class="social-share" data-image="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</div></div><div class="info-2"><div class="info-item-1"> 这是“Git 与 GitHub 入门”系列的第二篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库（本篇） 第三篇：多人协作、分支与 PR   上一篇我们知道了：Git 是存档工具，GitHub 是云存档 + 联机大厅。这一篇来看看，一个团队是怎么在 GitHub 上“安家”的：账号 → 组织 → 仓库。 先打个比方：GitHub 是一栋写字楼 🏢把 GitHub 想象成一栋巨大的写字楼：    GitHub 里的概念 写字楼里的类比    个人账号 你的工牌，进出大楼、签名都靠它   组织（Organization） 入驻大楼的一家公司 &#x2F; 社团   团队（Team） 公司里的部门 &#x2F; 小组   仓库（Repository） 一个项目的办公室，资料、任务、审批都在里面   flowchart TD     G[&quot;GitHub 写字楼&quot;] --&gt; O[&quot;组织：我们的团队&quot;]     G --&gt; P[&quot;个人账号：你自己&quot;]     O --&gt; ...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-13</div><div class="info-item-2">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</div></div><div class="info-2"><div class="info-item-1"> 这是一个写给零基础同学的系列，目标是让你在用 AI 写代码、和同学一起开发项目时，知道自己（和 AI）在干什么。  第一篇：Git 和 GitHub 是什么（本篇） 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR  整个系列只讲概念，不讲具体软件怎么点。实际操作我们主要交给 AI 去做，但你必须看得懂它在做什么，否则出了问题你连该问什么都不知道。  先从一个熟悉的场景说起 📄你一定见过（或者亲手做过）这样的文件夹： 1234567毕业论文.docx毕业论文_修改版.docx毕业论文_修改版2.docx毕业论文_最终版.docx毕业论文_最终版_老师改过.docx毕业论文_最终版_真的最终版.docx毕业论文_最终版_真的最终版_打死不改了.docx  这就是最原始的“版本管理”：怕改坏了回不去，就复制一份。问题也很明显：  文件越来越多，哪个是最新的？ 第 3 版和第 5 版到底差在哪？ 只能自己一行一行对比 三个人一起写，每人手里一份，最后怎么合到一起？  写代码的时候，这个问题会放大十倍。尤其是现在我们用 AI 写代码：  你让 AI “帮我优化一...</div></div></div></a><a class="pagination-related" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-13</div><div class="info-item-2">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</div></div><div class="info-2"><div class="info-item-1"> 这是“Git 与 GitHub 入门”系列的第二篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库（本篇） 第三篇：多人协作、分支与 PR   上一篇我们知道了：Git 是存档工具，GitHub 是云存档 + 联机大厅。这一篇来看看，一个团队是怎么在 GitHub 上“安家”的：账号 → 组织 → 仓库。 先打个比方：GitHub 是一栋写字楼 🏢把 GitHub 想象成一栋巨大的写字楼：    GitHub 里的概念 写字楼里的类比    个人账号 你的工牌，进出大楼、签名都靠它   组织（Organization） 入驻大楼的一家公司 &#x2F; 社团   团队（Team） 公司里的部门 &#x2F; 小组   仓库（Repository） 一个项目的办公室，资料、任务、审批都在里面   flowchart TD     G[&quot;GitHub 写字楼&quot;] --&gt; O[&quot;组织：我们的团队&quot;]     G --&gt; P[&quot;个人账号：你自己&quot;]     O --&gt; ...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Simon</div><div class="author-info-description">Hello World</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/simon-996"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E5%A4%A7%E5%AE%B6%E9%83%BD%E7%9B%B4%E6%8E%A5%E6%94%B9%EF%BC%8C%E4%BC%9A%E5%8F%91%E7%94%9F%E4%BB%80%E4%B9%88-%F0%9F%92%A5"><span class="toc-number">1.</span> <span class="toc-text">如果大家都直接改，会发生什么 💥</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%94%AF%EF%BC%9A%E5%A4%8D%E5%8D%B0%E4%B8%80%E4%BB%BD%E8%8D%89%E7%A8%BF%E6%9D%A5%E6%94%B9-%F0%9F%8C%BF"><span class="toc-number">2.</span> <span class="toc-text">分支：复印一份草稿来改 🌿</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#main%EF%BC%9A%E6%AD%A3%E5%BC%8F%E7%89%88"><span class="toc-number">2.1.</span> <span class="toc-text">main：正式版</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%94%AF%EF%BC%9A%E4%BD%A0%E7%9A%84%E7%A7%81%E4%BA%BA%E8%8D%89%E7%A8%BF"><span class="toc-number">2.2.</span> <span class="toc-text">分支：你的私人草稿</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%94%AF%E4%BD%BF%E7%94%A8%E5%8E%9F%E5%88%99"><span class="toc-number">2.3.</span> <span class="toc-text">分支使用原则</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PR%EF%BC%9A%E6%8F%90%E4%BA%A4%E2%80%9C%E6%94%B9%E7%A8%BF%E7%94%B3%E8%AF%B7%E5%8D%95%E2%80%9D-%F0%9F%93%AE"><span class="toc-number">3.</span> <span class="toc-text">PR：提交“改稿申请单” 📮</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA-PR-%E9%87%8C%E6%9C%89%E4%BB%80%E4%B9%88"><span class="toc-number">3.1.</span> <span class="toc-text">一个 PR 里有什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E5%A5%BD-PR-%E7%9A%84%E6%A0%87%E5%87%86"><span class="toc-number">3.2.</span> <span class="toc-text">一个好 PR 的标准</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Code-Review%EF%BC%9A%E5%AE%A1%E7%A8%BF-%F0%9F%94%8D"><span class="toc-number">4.</span> <span class="toc-text">Code Review：审稿 🔍</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%8F%E7%99%BD%E4%B9%9F%E8%83%BD%E5%81%9A-Review"><span class="toc-number">4.1.</span> <span class="toc-text">小白也能做 Review</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Review-%E7%9A%84%E5%BF%83%E6%80%81"><span class="toc-number">4.2.</span> <span class="toc-text">Review 的心态</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%88%E5%B9%B6%EF%BC%9A%E6%AD%A3%E5%BC%8F%E4%BB%98%E5%8D%B0-%E2%9C%85"><span class="toc-number">5.</span> <span class="toc-text">合并：正式付印 ✅</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B%E8%B5%B0%E4%B8%80%E9%81%8D-%F0%9F%94%81"><span class="toc-number">6.</span> <span class="toc-text">完整流程走一遍 🔁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%B2%E7%AA%81%EF%BC%9A%E4%B8%A4%E4%B8%AA%E4%BA%BA%E6%94%B9%E4%BA%86%E5%90%8C%E4%B8%80%E5%8F%A5%E8%AF%9D-%E2%9A%94%EF%B8%8F"><span class="toc-number">7.</span> <span class="toc-text">冲突：两个人改了同一句话 ⚔️</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%B2%E7%AA%81%E6%98%AF%E6%80%8E%E4%B9%88%E6%9D%A5%E7%9A%84"><span class="toc-number">7.1.</span> <span class="toc-text">冲突是怎么来的</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%B2%E7%AA%81%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7"><span class="toc-number">7.2.</span> <span class="toc-text">冲突长什么样</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E8%A7%A3%E5%86%B3"><span class="toc-number">7.3.</span> <span class="toc-text">怎么解决</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E5%87%8F%E5%B0%91%E5%86%B2%E7%AA%81"><span class="toc-number">7.4.</span> <span class="toc-text">怎么减少冲突</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%99%E6%AD%A3%E5%BC%8F%E7%89%88%E4%B8%8A%E9%94%81%EF%BC%9A%E4%BF%9D%E6%8A%A4-main-%E5%88%86%E6%94%AF-%F0%9F%94%92"><span class="toc-number">8.</span> <span class="toc-text">给正式版上锁：保护 main 分支 🔒</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Issue%EF%BC%9A%E4%BB%BB%E5%8A%A1%E4%BE%BF%E5%88%A9%E8%B4%B4-%F0%9F%93%8C"><span class="toc-number">9.</span> <span class="toc-text">Issue：任务便利贴 📌</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E4%BD%A0%E4%BC%9A%E9%81%87%E5%88%B0%E7%9A%84%E5%8A%9F%E8%83%BD"><span class="toc-number">10.</span> <span class="toc-text">其他你会遇到的功能</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Fork%EF%BC%9A%E6%8A%8A%E6%95%B4%E6%9C%AC%E4%B9%A6%E5%A4%8D%E5%8D%B0%E5%9B%9E%E5%AE%B6"><span class="toc-number">10.1.</span> <span class="toc-text">Fork：把整本书复印回家</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Actions%EF%BC%9A%E8%87%AA%E5%8A%A8%E5%8C%96%E6%9C%BA%E5%99%A8%E4%BA%BA"><span class="toc-number">10.2.</span> <span class="toc-text">Actions：自动化机器人</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#AI-%E5%8D%8F%E4%BD%9C%E4%B8%93%E5%B1%9E%E5%BB%BA%E8%AE%AE-%F0%9F%A4%96"><span class="toc-number">11.</span> <span class="toc-text">AI 协作专属建议 🤖</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E7%BB%99-AI-%E5%86%99%E4%B8%80%E4%BB%BD%E2%80%9C%E5%91%98%E5%B7%A5%E6%89%8B%E5%86%8C%E2%80%9D"><span class="toc-number">11.1.</span> <span class="toc-text">1. 给 AI 写一份“员工手册”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%AE%A4%E8%AF%86%E5%87%A0%E4%B8%AA%E5%8D%B1%E9%99%A9%E5%91%BD%E4%BB%A4"><span class="toc-number">11.2.</span> <span class="toc-text">2. 认识几个危险命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-AI-%E5%86%99%E7%9A%84%E4%BB%A3%E7%A0%81%EF%BC%8C%E4%BD%A0%E8%A6%81%E8%B4%9F%E8%B4%A3"><span class="toc-number">11.3.</span> <span class="toc-text">3. AI 写的代码，你要负责</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98-FAQ-%E2%9D%93"><span class="toc-number">12.</span> <span class="toc-text">常见问题 FAQ ❓</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E9%80%9F%E6%9F%A5%E8%A1%A8-%F0%9F%93%8B"><span class="toc-number">13.</span> <span class="toc-text">命令速查表 📋</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BE%E5%90%8E%E7%BB%83%E4%B9%A0%EF%BC%9A%E6%8F%90%E4%BA%A4%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AA-PR-%F0%9F%8E%AF"><span class="toc-number">14.</span> <span class="toc-text">课后练习：提交你的第一个 PR 🎯</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E5%88%97%E6%80%BB%E7%BB%93-%F0%9F%8E%89"><span class="toc-number">15.</span> <span class="toc-text">系列总结 🎉</span></a></li></ol></div></div><div class="card-widget card-post-series"><div class="item-headline"><i class="fa-solid fa-layer-group"></i><span>系列文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></div></div></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/monorepo-github-actions/" title="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</a><time datetime="2026-12-03T16:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/ai-video-doubao/" title="零基础学AI视频（六）：用豆包生成第一条视频">零基础学AI视频（六）：用豆包生成第一条视频</a><time datetime="2026-11-14T02:00:00.000Z" title="发表于 2026-11-14 10:00:00">2026-11-14</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2019 - 2026 By Simon</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.outerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}</body></html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        if (typeof svg === 'string') {
+          openSvgInNewTab({ source: svg, initViewBox })
+          return
+        }
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+
+    // Avoid binding multiple times on themeChange/pjax
+    if (wrap.__mermaidGestureBound) return
+    wrap.__mermaidGestureBound = true
+
+    // Helper: map client (viewport) coordinate -> viewBox coordinate
+    const clientToViewBox = (clientX, clientY) => {
+      const rect = svg.getBoundingClientRect()
+      const vb = wrap.__mermaidCurViewBox || getSvgViewBox(svg)
+      const x = vb[0] + (clientX - rect.left) * (vb[2] / rect.width)
+      const y = vb[1] + (clientY - rect.top) * (vb[3] / rect.height)
+      return { x, y, rect, vb }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      startCenter: null
+    }
+
+    const clampVb = vb => {
+      const init = wrap.__mermaidInitViewBox || vb
+      const minW = init[2] * 0.1
+      const maxW = init[2] * 10
+      const minH = init[3] * 0.1
+      const maxH = init[3] * 10
+      vb[2] = clamp(vb[2], minW, maxW)
+      vb[3] = clamp(vb[3], minH, maxH)
+      return vb
+    }
+
+    const setCurVb = vb => {
+      vb = clampVb(vb)
+      wrap.__mermaidCurViewBox = vb
+      setSvgViewBox(svg, vb)
+    }
+
+    const onPointerDown = e => {
+      // Allow only primary button for mouse
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      if (state.pointers.size === 1) {
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        state.startCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      // Pan with 1 pointer
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = [...state.pointers.values()][0]
+        const prev = { x: e.clientX - e.movementX, y: e.clientY - e.movementY }
+        // movementX/Y unreliable on touch, compute from stored last position
+        const last = wrap.__mermaidLastSinglePointer || p
+        const dxClient = p.x - last.x
+        const dyClient = p.y - last.y
+        wrap.__mermaidLastSinglePointer = p
+
+        const { rect } = clientToViewBox(p.x, p.y)
+        const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        const dx = dxClient * (vb[2] / rect.width)
+        const dy = dyClient * (vb[3] / rect.height)
+        setCurVb([vb[0] - dx, vb[1] - dy, vb[2], vb[3]])
+        return
+      }
+
+      // Pinch zoom with 2 pointers
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist // dist bigger => zoom in (viewBox smaller)
+
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const centerClient = { x: cx, y: cy }
+
+        const pxy = clientToViewBox(centerClient.x, centerClient.y)
+        const cpx = pxy.x
+        const cpy = pxy.y
+
+        const vb = zoomAtPoint(state.startVb, factor, cpx, cpy)
+        setCurVb(vb)
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+        state.startCenter = null
+        wrap.__mermaidLastSinglePointer = null
+      } else if (state.pointers.size === 1) {
+        // reset single pointer baseline to avoid jump
+        wrap.__mermaidLastSinglePointer = [...state.pointers.values()][0]
+      }
+    }
+
+    // Wheel zoom (mouse/trackpad)
+    const onWheel = e => {
+      // ctrlKey on mac trackpad pinch; we treat both as zoom
+      e.preventDefault()
+      const delta = e.deltaY
+      const zoomFactor = delta > 0 ? 1.1 : 0.9
+      const { x, y } = clientToViewBox(e.clientX, e.clientY)
+      const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      setCurVb(zoomAtPoint(vb, zoomFactor, x, y))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (!init) return
+      wrap.__mermaidCurViewBox = init.slice()
+      setSvgViewBox(svg, init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown)
+    svg.addEventListener('pointermove', onPointerMove)
+    svg.addEventListener('pointerup', onPointerUpOrCancel)
+    svg.addEventListener('pointercancel', onPointerUpOrCancel)
+    svg.addEventListener('wheel', onWheel, { passive: false })
+    svg.addEventListener('dblclick', onDblClick)
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+
+      // Clear old render (themeChange/pjax will rerun)
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      item.__mermaidGestureBound = false
+
+      const config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        attachMermaidViewerButton(item)
+      }
+
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (true) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

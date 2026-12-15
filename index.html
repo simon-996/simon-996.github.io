@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Simon's Blog - 老年人记录生活</title><meta name="author" content="Simon"><meta name="copyright" content="Simon"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Hello World">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simon&#39;s Blog">
+<meta property="og:url" content="https://blog.simon996.com/index.html">
+<meta property="og:site_name" content="Simon&#39;s Blog">
+<meta property="og:description" content="Hello World">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg">
+<meta property="article:author" content="Simon">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Simon's Blog",
+  "alternateName": [
+    "老年人记录生活",
+    "blog.simon996.com"
+  ],
+  "url": "https://blog.simon996.com/"
+}</script><link rel="shortcut icon" href="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><link rel="canonical" href="https://blog.simon996.com/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Simon\'s Blog',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'home'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div></div></div><div class="page" id="body-wrap"><header class="full_page" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Simon's Blog</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><h1 id="site-title">Simon's Blog</h1></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B7%A5%E5%85%B7/">工具</a></span></div><div class="content"> 这是“Git 与 GitHub 入门”系列的第三篇，也是最重要的一篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR（本篇）   前两篇我们搞清楚了存档（commit）、云存档（GitHub）、组织和仓库。现在大家都在同一个组织、同一个仓库里了。这一篇解决最核心的问题：几个人怎么同时改一个仓库，还不打架？ 如果大家都直接改，会发生什么 💥假设小明、小红、小刚三个人一起做一个网站，大家都直接在同一份代码上改，然后上传：  小明改了首页，上传了；小红没同步，在旧版本上改完也上传了 —— 小明的改动可能被冲掉。 小刚让 AI 改了一大堆代码，没测试就上传了 —— 整个网站跑不起来，所有人都被卡住。 网站坏了，大家互相问“谁改的？改了啥？”—— 没人说得清。  就像三个人同时在同一份 Word 文档上直接改，还没有修订记录，最后一定是一团糟。 我们需要的是一套规矩：每个人在自己的草稿上改，改完提交申请，审核通过了才能写进正式版。 这套规矩就是：分支（Branch）+ PR（Pull Request）。 分支：复印一...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B7%A5%E5%85%B7/">工具</a></span></div><div class="content"> 这是“Git 与 GitHub 入门”系列的第二篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库（本篇） 第三篇：多人协作、分支与 PR   上一篇我们知道了：Git 是存档工具，GitHub 是云存档 + 联机大厅。这一篇来看看，一个团队是怎么在 GitHub 上“安家”的：账号 → 组织 → 仓库。 先打个比方：GitHub 是一栋写字楼 🏢把 GitHub 想象成一栋巨大的写字楼：    GitHub 里的概念 写字楼里的类比    个人账号 你的工牌，进出大楼、签名都靠它   组织（Organization） 入驻大楼的一家公司 &#x2F; 社团   团队（Team） 公司里的部门 &#x2F; 小组   仓库（Repository） 一个项目的办公室，资料、任务、审批都在里面   flowchart TD     G[&quot;GitHub 写字楼&quot;] --&gt; O[&quot;组织：我们的团队&quot;]     G --&gt; P[&quot;个人账号：你自己&quot;]     O --&gt; ...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B7%A5%E5%85%B7/">工具</a></span></div><div class="content"> 这是一个写给零基础同学的系列，目标是让你在用 AI 写代码、和同学一起开发项目时，知道自己（和 AI）在干什么。  第一篇：Git 和 GitHub 是什么（本篇） 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR  整个系列只讲概念，不讲具体软件怎么点。实际操作我们主要交给 AI 去做，但你必须看得懂它在做什么，否则出了问题你连该问什么都不知道。  先从一个熟悉的场景说起 📄你一定见过（或者亲手做过）这样的文件夹： 1234567毕业论文.docx毕业论文_修改版.docx毕业论文_修改版2.docx毕业论文_最终版.docx毕业论文_最终版_老师改过.docx毕业论文_最终版_真的最终版.docx毕业论文_最终版_真的最终版_打死不改了.docx  这就是最原始的“版本管理”：怕改坏了回不去，就复制一份。问题也很明显：  文件越来越多，哪个是最新的？ 第 3 版和第 5 版到底差在哪？ 只能自己一行一行对比 三个人一起写，每人手里一份，最后怎么合到一起？  写代码的时候，这个问题会放大十倍。尤其是现在我们用 AI 写代码：  你让 AI “帮我优化一...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/monorepo-github-actions/" title="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-12-03T16:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E6%9C%8D%E5%8A%A1%E5%99%A8/">服务器</a></span></div><div class="content">我把手上一个教务系统的部署从 Jenkins 换成了 GitHub Actions。这个项目有 Java API、Vue 前端和 Flutter 客户端，三端放在同一个仓库里。起因是一次很普通的改动：我只改了 Vue 前端，代码一推，Java API 也跟着部署了一遍。 以前我习惯把前端和后端拆成两个仓库，一个 xx-api，一个 xx-web。有人写前端，有人写后端，各自的部署也是分开的。后来我手上的项目经常一个人从后端写到客户端。改一个接口时，我通常要同时看 Java、Vue 和 Flutter，两边的文档还得记得同步。放进一个仓库后，可以在同一个提交里改接口、改调用方、更新文档，自己回看或者让 AI 帮着改代码时，上下文也在一起。 代码合在一起以后，原来的 Jenkins 任务还是按整仓部署。Jenkins 的 Declarative Pipeline 有 when &#123; changeset &#39;backend/**&#39; &#125;，也能给各阶段加上变更判断。对我这个项目，在 GitHub Actions 的触发条件里直接写清楚哪些路径会启动哪条流水线...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/ai-video-doubao/" title="零基础学AI视频（六）：用豆包生成第一条视频">零基础学AI视频（六）：用豆包生成第一条视频</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-14T02:00:00.000Z" title="发表于 2026-11-14 10:00:00">2026-11-14</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/AI%E5%88%9B%E4%BD%9C/">AI创作</a></span></div><div class="content">零基础学AI视频（六）：用豆包生成第一条视频前面我们聊过本地部署、工作流和中转站。如果你只是想先体验 AI 视频，不想一开始就安装模型、配置显卡，也可以试试豆包的视频生成功能。 这篇继续使用第一篇里的橘猫例子：输入一段画面描述，尝试生成一个短镜头，再看看如何检查和调整结果。  本文的入门操作基于公开资料整理；文末附有一次实际测试记录，该次测试未收到生成结果，功能效果仍待验证。豆包的入口名称、功能、额度和收费可能随版本及账号变化，请以实际页面为准。  一、先理解：豆包是怎么帮你做视频的？你告诉豆包希望出现什么画面，视频生成模型会根据文字或可用的参考素材生成一段动态视频。它不是在网上直接搜索一段现成视频，也不需要你自己购买显卡来运行模型。 豆包官方模型说明列出了端内的视频生成模型。使用豆包 App 的视频生成，与通过其他平台调用模型接口，是不同的使用方式；这篇只介绍普通用户在豆包里尝试生成。 可以把流程理解为： 1描述想要的画面 → 选择视频生成 → 等待结果 → 检查、保存和调整  二、开始前准备什么？ 一部能联网的手机，安装并打开豆包 App，按页面提示登录。 一段想要生成的画面...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/ai-video-agent-relay/" title="零基础学AI视频（五）：整理素材，让Agent通过中转站生成视频">零基础学AI视频（五）：整理素材，让Agent通过中转站生成视频</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-13T06:00:00.000Z" title="发表于 2026-11-13 14:00:00">2026-11-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/AI%E5%88%9B%E4%BD%9C/">AI创作</a></span></div><div class="content">零基础学AI视频（五）：整理素材，让Agent通过中转站生成视频Token01 注册链接：点击注册 前两篇介绍了如何在本地准备视频模型和参考素材。本地生成需要电脑提供算力，如果显卡暂时带不动，还可以通过网络调用视频生成服务。 这篇结合《全球学历含金量下降100倍》项目中的素材，以 Token01（豆比特）+ Codex Agent + tk01-video-gen 技能为例，梳理从整理图片、安装技能，到提交和检查一个视频任务的过程。  本文根据项目资料、已安装技能的说明和 Token01 视频技能文档整理。服务支持的模型、参数、价格和技能安装包可能发生变化，操作时以官方最新页面和实际账户权限为准。示例中的素材名称是项目案例；项目图片未随本文提供下载。  一、中转站是什么？和本地生成有什么区别？这里说的中转站，是指提供统一 API（应用程序接口）的服务：你把提示词和参考素材提交给服务，它再通过可用的模型或渠道处理请求，并返回任务状态和视频结果。 这次的基本流程是： 123整理图片和提示词 → 让 Agent 使用视频技能                → 按要求上传素材并提交任务 ...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/ai-video-local-workflow-example/" title="零基础学AI视频（四）：从项目素材到本地生成，一个镜头怎么做？">零基础学AI视频（四）：从项目素材到本地生成，一个镜头怎么做？</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-13T02:00:00.000Z" title="发表于 2026-11-13 10:00:00">2026-11-13</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/AI%E5%88%9B%E4%BD%9C/">AI创作</a></span></div><div class="content">零基础学AI视频（四）：从项目素材到本地生成，一个镜头怎么做？上一篇我们认识了 ComfyUI 和 Pika H3 Flex 的本地参考图生成视频流程：上传图片、输入文字，尝试生成一条视频。 如果我已经有了人物图片和场景图片，希望视频中的人物、环境和构图都参考这些素材，又该怎么办？ 这篇文章结合我的《全球学历含金量下降100倍》项目，从剧本、分镜和角色资产讲起，再拆解第一个镜头：素材怎么准备、工作流做什么、生成后如何检查和剪辑。  这篇展示的是项目中的单镜工作流及素材组织方法，下面的参考图用于说明素材分工。工作流文件目前没有随博客提供下载；读者可以用自己的图片，按照同样思路练习。文中所述版本已做静态核对，尚未在目标 ComfyUI 环境完成该版本的视频生成验证，实际画面、声音和节点兼容性仍需检查。  一、先准备剧本和分镜制作视频之前，先想清楚要讲什么故事。剧本主要写人物、场景、动作和台词；分镜则把剧本拆成一条条可以制作的镜头，补充画面、构图、时长、声音和参考素材。 这个项目的故事从新闻主播播报学历贬值开始，随后展现马浩然确认自己的学校、参加面试，以及公司人员的反应。制作稿进一步拆...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/ai-video-local/" title="零基础学AI视频（三）：本地部署Pika H3 Flex，生成第一条视频">零基础学AI视频（三）：本地部署Pika H3 Flex，生成第一条视频</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-11T04:00:00.000Z" title="发表于 2026-11-11 12:00:00">2026-11-11</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/AI%E5%88%9B%E4%BD%9C/">AI创作</a></span></div><div class="content">零基础学AI视频（三）：本地部署Pika H3 Flex，生成第一条视频在第一篇文章里，我们描述了一只猫：  一只橘猫穿着深蓝色西装，坐在办公室的椅子上，认真地看着桌上的文件。阳光从窗户照进来，镜头缓慢推近。  这一次，我们准备一张橘猫图和一张办公室图，再配合文字，在自己的电脑上生成一条视频。 本文使用 Windows + ComfyUI + Pika H3 Flex 的本地参考图生成视频（R2V）模板。Pika H3 Flex 基于 MiniMax H3 训练，因此工作流需要 MiniMax H3 基础模型和对应的 Pika 适配文件；ComfyUI 则负责组织和运行整个流程。  本文根据官方资料整理，具体界面、模板和模型文件可能更新。我已在自己的游戏本上跑通 FL2V 和 Pika Flex R2V 工作流；不同工作流和设置的资源需求可能不同。如果页面与本文不同，以 Pika 官方资料和 ComfyUI 的 Pika 模板内说明为准。  一、开始之前：什么叫本地部署？本地部署就是把运行工具和模型文件下载到自己的电脑，再使用自己电脑的计算资源生成视频。 1234自己的电脑├──...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/ai-video-platforms/" title="零基础学AI视频（二）：平台、开源模型和云服务器怎么选？">零基础学AI视频（二）：平台、开源模型和云服务器怎么选？</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-11T03:00:00.000Z" title="发表于 2026-11-11 11:00:00">2026-11-11</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/AI%E5%88%9B%E4%BD%9C/">AI创作</a></span></div><div class="content">零基础学AI视频（二）：平台、开源模型和云服务器怎么选？上一篇我们认识了 AI 视频：输入文字或图片，AI 就可以根据要求生成动态画面。 接下来，问题来了：我应该去哪里生成？ 搜索一下，你可能会看到即梦、海螺、TapNow、MiniMax H3、ComfyUI、云服务器……这些名字到底有什么区别？是不是都要下载安装？自己的电脑没有高性能显卡怎么办？ 这篇文章先带你认识常见平台和模型，再了解自己运行模型需要什么，以及云服务器是怎么回事。它是一篇路线概览，后面会分别写具体操作。  本文信息核对于 2026 年 11 月 11 日。AI 视频产品变化很快，功能、版本、使用资格和价格请以各自官网当前信息为准。文中列出的是有代表性的选择，不是热度排名，也不是完整名单。  一、先分清：平台、模型、工具和服务器先不要被名字绕晕，我们用一个简单的比喻：  模型像负责制作画面的“本领”，比如 MiniMax H3、Wan 2.2。 在线平台像提供创作服务的店面，你打开网页或 App，就可以使用它提供的功能，例如即梦、海螺。 运行工具帮助你组织生成过程，例如 ComfyUI。它可以加载支持的模型和工...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/posts/ai-video/" title="零基础学AI视频（一）：AI视频是什么，是怎么来的？">零基础学AI视频（一）：AI视频是什么，是怎么来的？</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">发表于</span><time datetime="2026-11-11T02:00:00.000Z" title="发表于 2026-11-11 10:00:00">2026-11-11</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/AI%E5%88%9B%E4%BD%9C/">AI创作</a></span></div><div class="content">零基础学AI视频（一）：AI视频是什么，是怎么来的？你有没有刷到过这样的视频：一只小猫穿着西装走进办公室，坐到老板椅上，认真地开起了会。 你可能会想：猫是怎么坐上去的？西装是怎么穿上的？拍摄团队又是怎么让猫乖乖配合的？ 答案可能是：这些画面是用 AI 生成的。创作者描述想要的场景，AI 根据描述生成一段视频，创作者再挑选和调整。 但输入一句话，视频就真的能凭空出现吗？一张静止的图片又是怎么动起来的？ 这一系列会带大家从零认识 AI 视频，学习不同的制作方式，一步一步生成并保存自己的第一条视频。 第一篇先解决两个问题：AI 视频是什么？它是怎么来的？ 一、什么是 AI 视频 🤔简单来说，AI 视频是借助人工智能模型生成或处理的视频。这个系列主要介绍其中的生成式 AI 视频：你提供文字、图片等信息，让 AI 根据要求生成新的视频画面。 比如，你输入这样一段话：  一只橘猫穿着深蓝色西装，坐在办公室的椅子上，认真地看着桌上的文件。阳光从窗户照进来，镜头缓慢推近。  AI 视频工具会根据这段描述，尝试生成一个相应的短片段。你可能看到一只猫坐在办公桌前，也可能发现它的动作、衣服或者场景和...</div></div></div></div><nav id="pagination"><div class="pagination"><span class="page-number current">1</span><a class="page-number" href="/page/2/#content-inner">2</a><a class="page-number" href="/page/3/#content-inner">3</a><a class="extend next" rel="next" href="/page/2/#content-inner"><i class="fas fa-chevron-right fa-fw"></i></a></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Simon</div><div class="author-info-description">Hello World</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/simon-996"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/monorepo-github-actions/" title="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</a><time datetime="2026-12-03T16:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/ai-video-doubao/" title="零基础学AI视频（六）：用豆包生成第一条视频">零基础学AI视频（六）：用豆包生成第一条视频</a><time datetime="2026-11-14T02:00:00.000Z" title="发表于 2026-11-14 10:00:00">2026-11-14</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline">
+            <i class="fas fa-folder-open"></i>
+            <span>分类</span>
+            
+          </div>
+          <ul class="card-category-list" id="aside-cat-list">
+            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/AI%E5%88%9B%E4%BD%9C/"><span class="card-category-list-name">AI创作</span><span class="card-category-list-count">6</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E4%B8%AA%E4%BA%BA%E5%8D%9A%E5%AE%A2/"><span class="card-category-list-name">个人博客</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%B7%A5%E5%85%B7/"><span class="card-category-list-name">工具</span><span class="card-category-list-count">5</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E6%9C%8D%E5%8A%A1%E5%99%A8/"><span class="card-category-list-name">服务器</span><span class="card-category-list-count">2</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E8%AF%BE%E4%BB%B6/"><span class="card-category-list-name">课件</span><span class="card-category-list-count">13</span></a></li>
+          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>标签</span></div><div class="card-tag-cloud"><a href="/tags/%E5%BB%BA%E7%AB%99/" style="font-size: 1.1em; color: #999">建站</a> <a href="/tags/Python/" style="font-size: 1.1em; color: #999">Python</a> <a href="/tags/ComfyUI/" style="font-size: 1.18em; color: #999ca1">ComfyUI</a> <a href="/tags/%E8%B1%86%E5%8C%85/" style="font-size: 1.1em; color: #999">豆包</a> <a href="/tags/AI%E7%BC%96%E7%A8%8B/" style="font-size: 1.26em; color: #999fa8">AI编程</a> <a href="/tags/Skills/" style="font-size: 1.1em; color: #999">Skills</a> <a href="/tags/github/" style="font-size: 1.1em; color: #999">github</a> <a href="/tags/Jenkins/" style="font-size: 1.26em; color: #999fa8">Jenkins</a> <a href="/tags/Git/" style="font-size: 1.26em; color: #999fa8">Git</a> <a href="/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/" style="font-size: 1.1em; color: #999">内网穿透</a> <a href="/tags/css/" style="font-size: 1.5em; color: #99a9bf">css</a> <a href="/tags/Agent/" style="font-size: 1.1em; color: #999">Agent</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA/" style="font-size: 1.1em; color: #999">计算机</a> <a href="/tags/%E7%BD%91%E9%A1%B5%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C/" style="font-size: 1.5em; color: #99a9bf">网页设计与制作</a> <a href="/tags/%E5%8D%9A%E5%AE%A2/" style="font-size: 1.1em; color: #999">博客</a> <a href="/tags/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/" style="font-size: 1.1em; color: #999">人工智能</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/" style="font-size: 1.1em; color: #999">数据可视化</a> <a href="/tags/%E5%B0%B1%E4%B8%9A/" style="font-size: 1.1em; color: #999">就业</a> <a href="/tags/frp/" style="font-size: 1.1em; color: #999">frp</a> <a href="/tags/%E5%B7%A5%E5%85%B7/" style="font-size: 1.26em; color: #999fa8">工具</a> <a href="/tags/Hexo/" style="font-size: 1.1em; color: #999">Hexo</a> <a href="/tags/Docker/" style="font-size: 1.1em; color: #999">Docker</a> <a href="/tags/GitHub/" style="font-size: 1.26em; color: #999fa8">GitHub</a> <a href="/tags/%E8%BF%90%E7%BB%B4/" style="font-size: 1.18em; color: #999ca1">运维</a> <a href="/tags/AI/" style="font-size: 1.42em; color: #99a6b7">AI</a> <a href="/tags/1Panel/" style="font-size: 1.18em; color: #999ca1">1Panel</a> <a href="/tags/AI%E8%A7%86%E9%A2%91/" style="font-size: 1.34em; color: #99a3b0">AI视频</a> <a href="/tags/Linux/" style="font-size: 1.1em; color: #999">Linux</a> <a href="/tags/Monorepo/" style="font-size: 1.1em; color: #999">Monorepo</a> <a href="/tags/html/" style="font-size: 1.5em; color: #99a9bf">html</a> <a href="/tags/GitHub-Actions/" style="font-size: 1.1em; color: #999">GitHub Actions</a></div></div><div class="card-widget card-archives">
+    <div class="item-headline">
+      <i class="fas fa-archive"></i>
+      <span>归档</span>
+      <a class="card-more-btn" href="/archives/"
+            title="查看更多">
+            <i class="fas fa-angle-right"></i>
+          </a>
+    </div>
+  
+    <ul class="card-archive-list">
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/12/">
+            <span class="card-archive-list-date">
+              十二月 2026
+            </span>
+            <span class="card-archive-list-count">4</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/11/">
+            <span class="card-archive-list-date">
+              十一月 2026
+            </span>
+            <span class="card-archive-list-count">6</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/06/">
+            <span class="card-archive-list-date">
+              六月 2026
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/05/">
+            <span class="card-archive-list-date">
+              五月 2026
+            </span>
+            <span class="card-archive-list-count">2</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/04/">
+            <span class="card-archive-list-date">
+              四月 2026
+            </span>
+            <span class="card-archive-list-count">5</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/03/">
+            <span class="card-archive-list-date">
+              三月 2026
+            </span>
+            <span class="card-archive-list-count">5</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/01/">
+            <span class="card-archive-list-date">
+              一月 2026
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2025/12/">
+            <span class="card-archive-list-date">
+              十二月 2025
+            </span>
+            <span class="card-archive-list-count">1</span>
+          </a>
+        </li>
+      
+    </ul>
+  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>网站信息</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">文章数目 :</div><div class="item-count">29</div></div><div class="webinfo-item"><div class="item-name">本站访客数 :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">本站总浏览量 :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">最后更新时间 :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-15T06:00:35.779Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2019 - 2026 By Simon</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.outerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}</body></html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        if (typeof svg === 'string') {
+          openSvgInNewTab({ source: svg, initViewBox })
+          return
+        }
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+
+    // Avoid binding multiple times on themeChange/pjax
+    if (wrap.__mermaidGestureBound) return
+    wrap.__mermaidGestureBound = true
+
+    // Helper: map client (viewport) coordinate -> viewBox coordinate
+    const clientToViewBox = (clientX, clientY) => {
+      const rect = svg.getBoundingClientRect()
+      const vb = wrap.__mermaidCurViewBox || getSvgViewBox(svg)
+      const x = vb[0] + (clientX - rect.left) * (vb[2] / rect.width)
+      const y = vb[1] + (clientY - rect.top) * (vb[3] / rect.height)
+      return { x, y, rect, vb }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      startCenter: null
+    }
+
+    const clampVb = vb => {
+      const init = wrap.__mermaidInitViewBox || vb
+      const minW = init[2] * 0.1
+      const maxW = init[2] * 10
+      const minH = init[3] * 0.1
+      const maxH = init[3] * 10
+      vb[2] = clamp(vb[2], minW, maxW)
+      vb[3] = clamp(vb[3], minH, maxH)
+      return vb
+    }
+
+    const setCurVb = vb => {
+      vb = clampVb(vb)
+      wrap.__mermaidCurViewBox = vb
+      setSvgViewBox(svg, vb)
+    }
+
+    const onPointerDown = e => {
+      // Allow only primary button for mouse
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      if (state.pointers.size === 1) {
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        state.startCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      // Pan with 1 pointer
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = [...state.pointers.values()][0]
+        const prev = { x: e.clientX - e.movementX, y: e.clientY - e.movementY }
+        // movementX/Y unreliable on touch, compute from stored last position
+        const last = wrap.__mermaidLastSinglePointer || p
+        const dxClient = p.x - last.x
+        const dyClient = p.y - last.y
+        wrap.__mermaidLastSinglePointer = p
+
+        const { rect } = clientToViewBox(p.x, p.y)
+        const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        const dx = dxClient * (vb[2] / rect.width)
+        const dy = dyClient * (vb[3] / rect.height)
+        setCurVb([vb[0] - dx, vb[1] - dy, vb[2], vb[3]])
+        return
+      }
+
+      // Pinch zoom with 2 pointers
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist // dist bigger => zoom in (viewBox smaller)
+
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const centerClient = { x: cx, y: cy }
+
+        const pxy = clientToViewBox(centerClient.x, centerClient.y)
+        const cpx = pxy.x
+        const cpy = pxy.y
+
+        const vb = zoomAtPoint(state.startVb, factor, cpx, cpy)
+        setCurVb(vb)
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+        state.startCenter = null
+        wrap.__mermaidLastSinglePointer = null
+      } else if (state.pointers.size === 1) {
+        // reset single pointer baseline to avoid jump
+        wrap.__mermaidLastSinglePointer = [...state.pointers.values()][0]
+      }
+    }
+
+    // Wheel zoom (mouse/trackpad)
+    const onWheel = e => {
+      // ctrlKey on mac trackpad pinch; we treat both as zoom
+      e.preventDefault()
+      const delta = e.deltaY
+      const zoomFactor = delta > 0 ? 1.1 : 0.9
+      const { x, y } = clientToViewBox(e.clientX, e.clientY)
+      const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      setCurVb(zoomAtPoint(vb, zoomFactor, x, y))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (!init) return
+      wrap.__mermaidCurViewBox = init.slice()
+      setSvgViewBox(svg, init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown)
+    svg.addEventListener('pointermove', onPointerMove)
+    svg.addEventListener('pointerup', onPointerUpOrCancel)
+    svg.addEventListener('pointercancel', onPointerUpOrCancel)
+    svg.addEventListener('wheel', onWheel, { passive: false })
+    svg.addEventListener('dblclick', onDblClick)
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+
+      // Clear old render (themeChange/pjax will rerun)
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      item.__mermaidGestureBound = false
+
+      const config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        attachMermaidViewerButton(item)
+      }
+
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (true) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

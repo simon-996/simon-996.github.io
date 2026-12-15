@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署 | Simon's Blog</title><meta name="author" content="Simon"><meta name="copyright" content="Simon"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="我把手上一个教务系统的部署从 Jenkins 换成了 GitHub Actions。这个项目有 Java API、Vue 前端和 Flutter 客户端，三端放在同一个仓库里。起因是一次很普通的改动：我只改了 Vue 前端，代码一推，Java API 也跟着部署了一遍。 以前我习惯把前端和后端拆成两个仓库，一个 xx-api，一个 xx-web。有人写前端，有人写后端，各自的部署也是分开的。后来我">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署">
+<meta property="og:url" content="https://blog.simon996.com/posts/monorepo-github-actions/index.html">
+<meta property="og:site_name" content="Simon&#39;s Blog">
+<meta property="og:description" content="我把手上一个教务系统的部署从 Jenkins 换成了 GitHub Actions。这个项目有 Java API、Vue 前端和 Flutter 客户端，三端放在同一个仓库里。起因是一次很普通的改动：我只改了 Vue 前端，代码一推，Java API 也跟着部署了一遍。 以前我习惯把前端和后端拆成两个仓库，一个 xx-api，一个 xx-web。有人写前端，有人写后端，各自的部署也是分开的。后来我">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg">
+<meta property="article:published_time" content="2026-12-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T16:32:37.773Z">
+<meta property="article:author" content="Simon">
+<meta property="article:tag" content="Jenkins">
+<meta property="article:tag" content="GitHub Actions">
+<meta property="article:tag" content="Docker">
+<meta property="article:tag" content="Monorepo">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署",
+  "url": "https://blog.simon996.com/posts/monorepo-github-actions/",
+  "image": "https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg",
+  "datePublished": "2026-12-03T16:00:00.000Z",
+  "dateModified": "2026-12-12T16:32:37.773Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Simon",
+      "url": "https://blog.simon996.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><link rel="canonical" href="https://blog.simon996.com/posts/monorepo-github-actions/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Simon's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-03T16:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-12T16:32:37.773Z" title="更新于 2026-12-13 00:32:37">2026-12-13</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%9C%8D%E5%8A%A1%E5%99%A8/">服务器</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>我把手上一个教务系统的部署从 Jenkins 换成了 GitHub Actions。这个项目有 Java API、Vue 前端和 Flutter 客户端，三端放在同一个仓库里。起因是一次很普通的改动：我只改了 Vue 前端，代码一推，Java API 也跟着部署了一遍。</p>
+<p>以前我习惯把前端和后端拆成两个仓库，一个 <code>xx-api</code>，一个 <code>xx-web</code>。有人写前端，有人写后端，各自的部署也是分开的。后来我手上的项目经常一个人从后端写到客户端。改一个接口时，我通常要同时看 Java、Vue 和 Flutter，两边的文档还得记得同步。放进一个仓库后，可以在同一个提交里改接口、改调用方、更新文档，自己回看或者让 AI 帮着改代码时，上下文也在一起。</p>
+<p>代码合在一起以后，原来的 Jenkins 任务还是按整仓部署。Jenkins 的 Declarative Pipeline 有 <code>when &#123; changeset &#39;backend/**&#39; &#125;</code>，也能给各阶段加上变更判断。对我这个项目，在 GitHub Actions 的触发条件里直接写清楚哪些路径会启动哪条流水线，维护起来更顺手。 <a target="_blank" rel="noopener" href="https://www.jenkins.io/doc/book/pipeline/syntax/#when">Jenkins Pipeline 的 <code>changeset</code></a></p>
+<span id="more"></span>
+
+<h2 id="推送一次，该跑哪条流水线？"><a href="#推送一次，该跑哪条流水线？" class="headerlink" title="推送一次，该跑哪条流水线？"></a>推送一次，该跑哪条流水线？</h2><p>Java 后端、Vue 前端和 Flutter 客户端各有自己的项目目录。接口文档和业务约定统一放进 <code>docs/</code>，workflow YAML 集中放在仓库根目录的 <code>.github/workflows/</code>。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">.</span><br><span class="line">├── .github/workflows/</span><br><span class="line">│   ├── deploy-java.yml</span><br><span class="line">│   ├── deploy-vue.yml</span><br><span class="line">│   └── build-flutter.yml</span><br><span class="line">├── backend/                  # Java、Dockerfile 和 Flyway 迁移</span><br><span class="line">├── web/                      # Vue 和 Dockerfile</span><br><span class="line">├── app/                      # Flutter</span><br><span class="line">└── docs/                     # 共享接口文档和业务约定</span><br></pre></td></tr></table></figure>
+
+<p>以后端为例，<code>deploy-java.yml</code> 的触发部分可以这样写：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">branches:</span> [<span class="string">master</span>, <span class="string">test</span>]</span><br><span class="line">    <span class="attr">paths:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&#x27;backend/**&#x27;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&#x27;.github/workflows/deploy-java.yml&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p><code>branches</code> 和 <code>paths</code> 要同时匹配。Vue 的 workflow 同理，监听 <code>web/**</code> 和它自己的 YAML。只改 <code>web/</code> 后推送到 <code>test</code>，触发的是 Vue 的测试部署。一次推送同时改了 <code>backend/</code> 和 <code>web/</code>，两条 workflow 都会启动。如果接口契约参与了代码生成，或者多个端共用一份构建脚本，就把那些文件的路径加进相关 workflow 的过滤规则。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore">GitHub Actions 路径过滤</a></p>
+<p>Flutter 包通常跟着版本发，不需要每次推送都打。可以监听 <code>app-v*</code> 标签，或者在 Actions 页面手动执行 <code>workflow_dispatch</code>。打包放在独立的 workflow 里，测试环境上一次普通的 Web 改动就不会去占 macOS 构建机。注意 GitHub 对标签推送不会计算 <code>paths</code>，打了标签就会构建；手动触发则要求默认分支上已经有这个 workflow 文件。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch">GitHub Actions 触发事件</a></p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># build-flutter.yml 的触发部分</span></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">tags:</span> [<span class="string">&#x27;app-v*&#x27;</span>]</span><br><span class="line">  <span class="attr">workflow_dispatch:</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="推到-test-和推到-master-有什么区别？"><a href="#推到-test-和推到-master-有什么区别？" class="headerlink" title="推到 test 和推到 master 有什么区别？"></a>推到 <code>test</code> 和推到 <code>master</code> 有什么区别？</h2><p>路径决定发布哪个服务，分支决定发到哪里。以 Java API 为例，两套环境可以这样安排：</p>
+<table>
+<thead>
+<tr>
+<th>分支</th>
+<th>环境</th>
+<th>服务器部署目录</th>
+<th>宿主机端口</th>
+<th>Spring Profile</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>test</code></td>
+<td>测试</td>
+<td><code>/opt/app-test</code></td>
+<td><code>8081</code></td>
+<td><code>test</code></td>
+</tr>
+<tr>
+<td><code>master</code></td>
+<td>生产</td>
+<td><code>/opt/app-prod</code></td>
+<td><code>8080</code></td>
+<td><code>prod</code></td>
+</tr>
+</tbody></table>
+<p>两套 Compose 配置分别引用各自的容器配置。数据库、账号和凭据也要分开，否则测试分支上的 Flyway 仍然可能改到生产数据库。用同一台机器时，反向代理可以让测试域名走 <code>8081</code>、生产域名走 <code>8080</code>。</p>
+<p>在 GitHub 仓库的 <strong>Settings → Environments</strong> 可以建立 <code>production</code> 和 <code>test</code>。在这个只接受 <code>master</code>、<code>test</code> 的 workflow 里，部署 job 可以用下面的表达式选环境，再从对应环境里读取 <code>SERVER_HOST</code>、<code>SERVER_PORT</code>、<code>SERVER_USER</code>、<code>SERVER_SSH_KEY</code> 和 <code>SERVER_FINGERPRINT</code>。也可以按环境限制允许部署的分支，或者在套餐支持时启用生产审批。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments">GitHub Environments 配置</a></p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># deploy job 的配置片段</span></span><br><span class="line"><span class="attr">environment:</span> <span class="string">$&#123;&#123;</span> <span class="string">github.ref_name</span> <span class="string">==</span> <span class="string">&#x27;master&#x27;</span> <span class="string">&amp;&amp;</span> <span class="string">&#x27;production&#x27;</span> <span class="string">||</span> <span class="string">&#x27;test&#x27;</span> <span class="string">&#125;&#125;</span></span><br><span class="line"><span class="attr">concurrency:</span></span><br><span class="line">  <span class="attr">group:</span> <span class="string">backend-deploy-$&#123;&#123;</span> <span class="string">github.ref_name</span> <span class="string">&#125;&#125;</span></span><br><span class="line">  <span class="attr">cancel-in-progress:</span> <span class="literal">false</span></span><br></pre></td></tr></table></figure>
+
+<p><code>concurrency</code> 让同一环境的两次后端部署不会同时改同一套容器。这里保留正在执行的部署，避免刚停掉旧容器就被第二次推送打断。默认情况下同组只保留一个等待中的运行，后来的推送可能取代还在等的那一次。如果另有手动回滚 workflow，给它使用同一个环境和服务对应的并发组。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">GitHub Actions 并发控制</a></p>
+<h2 id="从提交到服务器上的镜像"><a href="#从提交到服务器上的镜像" class="headerlink" title="从提交到服务器上的镜像"></a>从提交到服务器上的镜像</h2><p>构建阶段在 GitHub-hosted runner 上完成。Java 用 <code>backend/</code> 当 Docker build context，Vue 用 <code>web/</code>，在多阶段 Dockerfile 里先编译，再把静态文件放进 Nginx 镜像。构建 job 可以用 <code>GITHUB_TOKEN</code> 推送关联到仓库的 GHCR 包，给 job 配 <code>contents: read</code> 和 <code>packages: write</code>。服务器拉取私有镜像时，使用有包读取权限的 GitHub 账号和带 <code>read:packages</code> 的 classic PAT，通过 <code>docker login ghcr.io --password-stdin</code> 登录。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-to-the-container-registry">GitHub Container Registry 认证</a></p>
+<p>镜像可以用 <code>test-&lt;commit_sha&gt;</code>、<code>prod-&lt;commit_sha&gt;</code> 做标签，查部署记录时容易对上提交。实际部署时把这次构建产出的 digest 传给服务器，比如 <code>ghcr.io/owner/my-java@sha256:…</code>。这样就算两次推送挨得很近，服务器拿到的也是这一轮构建指定的镜像。上一版成功部署的 digest 也要保留，清理镜像的时候给正在运行和计划回滚的版本留足时间。 <a target="_blank" rel="noopener" href="https://docs.docker.com/reference/cli/docker/image/pull/#pull-an-image-by-digest-immutable-identifier">Docker 按 digest 拉取镜像</a></p>
+<p>部署 job 通过 SSH 调用服务器上的部署脚本，把目标环境和镜像 digest 交给它。脚本在该环境的部署目录中执行 Compose，比如生产后端通过 <code>BACKEND_IMAGE</code> 指定镜像：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">services:</span></span><br><span class="line">  <span class="attr">backend:</span></span><br><span class="line">    <span class="attr">image:</span> <span class="string">$&#123;BACKEND_IMAGE:?set</span> <span class="string">BACKEND_IMAGE&#125;</span></span><br><span class="line">    <span class="attr">restart:</span> <span class="string">unless-stopped</span></span><br><span class="line">    <span class="attr">ports:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&#x27;8080:8080&#x27;</span></span><br><span class="line">    <span class="attr">environment:</span></span><br><span class="line">      <span class="attr">SPRING_PROFILES_ACTIVE:</span> <span class="string">prod</span></span><br><span class="line">    <span class="attr">healthcheck:</span></span><br><span class="line">      <span class="attr">test:</span> [<span class="string">&#x27;CMD&#x27;</span>, <span class="string">&#x27;curl&#x27;</span>, <span class="string">&#x27;-fsS&#x27;</span>, <span class="string">&#x27;http://localhost:8080/actuator/health&#x27;</span>]</span><br><span class="line">      <span class="attr">interval:</span> <span class="string">5s</span></span><br><span class="line">      <span class="attr">timeout:</span> <span class="string">3s</span></span><br><span class="line">      <span class="attr">retries:</span> <span class="number">12</span></span><br><span class="line">      <span class="attr">start_period:</span> <span class="string">15s</span></span><br></pre></td></tr></table></figure>
+
+<p>这里假设 Spring Boot 已经提供 <code>/actuator/health</code>，而且容器里有 <code>curl</code>。如果服务启动后还要等数据库或其他依赖准备好，检查项也要反映实际能否接流量。测试环境可以沿用同样的配置结构，换成各自的 Profile、宿主机端口和数据库连接。</p>
+<p>把上面几段拼起来，<code>deploy-java.yml</code> 大致是下面这样。构建 job 把镜像 digest 作为输出交给部署 job，部署 job 再通过 SSH 把环境名和镜像地址传给服务器上的脚本：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">name:</span> <span class="string">deploy-java</span></span><br><span class="line"></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">branches:</span> [<span class="string">master</span>, <span class="string">test</span>]</span><br><span class="line">    <span class="attr">paths:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&#x27;backend/**&#x27;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">&#x27;.github/workflows/deploy-java.yml&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">env:</span></span><br><span class="line">  <span class="comment"># GHCR 的镜像名必须是小写</span></span><br><span class="line">  <span class="attr">IMAGE_NAME:</span> <span class="string">ghcr.io/$&#123;&#123;</span> <span class="string">github.repository_owner</span> <span class="string">&#125;&#125;/my-java</span></span><br><span class="line">  <span class="attr">STAGE:</span> <span class="string">$&#123;&#123;</span> <span class="string">github.ref_name</span> <span class="string">==</span> <span class="string">&#x27;master&#x27;</span> <span class="string">&amp;&amp;</span> <span class="string">&#x27;prod&#x27;</span> <span class="string">||</span> <span class="string">&#x27;test&#x27;</span> <span class="string">&#125;&#125;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">build:</span></span><br><span class="line">    <span class="attr">runs-on:</span> <span class="string">ubuntu-latest</span></span><br><span class="line">    <span class="attr">permissions:</span></span><br><span class="line">      <span class="attr">contents:</span> <span class="string">read</span></span><br><span class="line">      <span class="attr">packages:</span> <span class="string">write</span></span><br><span class="line">    <span class="attr">outputs:</span></span><br><span class="line">      <span class="attr">image:</span> <span class="string">$&#123;&#123;</span> <span class="string">env.IMAGE_NAME</span> <span class="string">&#125;&#125;@$&#123;&#123;</span> <span class="string">steps.push.outputs.digest</span> <span class="string">&#125;&#125;</span></span><br><span class="line">    <span class="attr">steps:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">actions/checkout@v4</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">docker/login-action@v3</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">registry:</span> <span class="string">ghcr.io</span></span><br><span class="line">          <span class="attr">username:</span> <span class="string">$&#123;&#123;</span> <span class="string">github.actor</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">password:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.GITHUB_TOKEN</span> <span class="string">&#125;&#125;</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">docker/setup-buildx-action@v3</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">push</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">docker/build-push-action@v6</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">context:</span> <span class="string">backend</span></span><br><span class="line">          <span class="attr">push:</span> <span class="literal">true</span></span><br><span class="line">          <span class="attr">tags:</span> <span class="string">$&#123;&#123;</span> <span class="string">env.IMAGE_NAME</span> <span class="string">&#125;&#125;:$&#123;&#123;</span> <span class="string">env.STAGE</span> <span class="string">&#125;&#125;-$&#123;&#123;</span> <span class="string">github.sha</span> <span class="string">&#125;&#125;</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">deploy:</span></span><br><span class="line">    <span class="attr">needs:</span> <span class="string">build</span></span><br><span class="line">    <span class="attr">runs-on:</span> <span class="string">ubuntu-latest</span></span><br><span class="line">    <span class="attr">environment:</span> <span class="string">$&#123;&#123;</span> <span class="string">github.ref_name</span> <span class="string">==</span> <span class="string">&#x27;master&#x27;</span> <span class="string">&amp;&amp;</span> <span class="string">&#x27;production&#x27;</span> <span class="string">||</span> <span class="string">&#x27;test&#x27;</span> <span class="string">&#125;&#125;</span></span><br><span class="line">    <span class="attr">concurrency:</span></span><br><span class="line">      <span class="attr">group:</span> <span class="string">backend-deploy-$&#123;&#123;</span> <span class="string">github.ref_name</span> <span class="string">&#125;&#125;</span></span><br><span class="line">      <span class="attr">cancel-in-progress:</span> <span class="literal">false</span></span><br><span class="line">    <span class="attr">steps:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">appleboy/ssh-action@v1</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">host:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_HOST</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">port:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_PORT</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">username:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_USER</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">key:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_SSH_KEY</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">fingerprint:</span> <span class="string">$&#123;&#123;</span> <span class="string">secrets.SERVER_FINGERPRINT</span> <span class="string">&#125;&#125;</span></span><br><span class="line">          <span class="attr">script:</span> <span class="string">/opt/deploy/deploy-backend.sh</span> <span class="string">$&#123;&#123;</span> <span class="string">env.STAGE</span> <span class="string">&#125;&#125;</span> <span class="string">$&#123;&#123;</span> <span class="string">needs.build.outputs.image</span> <span class="string">&#125;&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>服务器上提前用前面说的 PAT 执行一次 <code>docker login ghcr.io</code>，部署脚本拉镜像时就不用再处理凭据。</p>
+<h2 id="发布失败以后，旧版本还能起来吗？"><a href="#发布失败以后，旧版本还能起来吗？" class="headerlink" title="发布失败以后，旧版本还能起来吗？"></a>发布失败以后，旧版本还能起来吗？</h2><p>如果只在服务器执行 <code>docker compose up -d</code>，命令返回时应用可能还没准备好。单实例部署时，Compose 重建容器也会先停旧实例。对于已经有师生在用的教务系统，我更关心下面这几个环节：</p>
+<ol>
+<li><strong>先准备新镜像和旧版本。</strong> 在切换容器之前拉取本次构建的镜像，记录当前健康实例对应的上一版 digest。镜像拉取失败时结束发布，继续由旧实例提供服务。</li>
+<li><strong>先处理数据库迁移。</strong> 备份数据库，并在替换应用容器前单独执行 Flyway，例如用临时容器运行 <code>flyway migrate</code>。迁移失败就停止这次发布。对数据库结构采用扩展、收缩两步走，例如先加新字段、保留旧字段，等读写切换完成且过了回滚窗口，再清理旧字段。旧容器回滚后仍会连接迁移后的库，有些数据库的 DDL 失败还需要人工清理。 <a target="_blank" rel="noopener" href="https://documentation.red-gate.com/flyway/flyway-concepts/migrations/migration-transaction-handling">Flyway 迁移事务</a></li>
+<li><strong>切换并等待健康检查。</strong> 在支持 <code>--wait</code> 的 Compose 版本上，可以运行 <code>docker compose up -d --wait --wait-timeout 90 backend</code>。把命令失败和等待超时都纳入回滚分支。切回上一版 digest 后也要重新检查健康状态，而且这次发布在 Actions 里仍应显示失败。首次部署缺少上一版可用镜像时，保留诊断日志并报告失败。 <a target="_blank" rel="noopener" href="https://docs.docker.com/reference/cli/docker/compose/up/">Docker Compose <code>up</code></a></li>
+</ol>
+<p>落到服务器上，<code>deploy-backend.sh</code> 的骨架大致如下。备份命令和 Flyway 服务按自己的数据库替换，这里只保留流程：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/usr/bin/env bash</span></span><br><span class="line"><span class="comment"># 用法：deploy-backend.sh &lt;prod|test&gt; &lt;ghcr.io/owner/my-java@sha256:...&gt;</span></span><br><span class="line"><span class="built_in">set</span> -euo pipefail</span><br><span class="line"></span><br><span class="line">STAGE=<span class="variable">$1</span></span><br><span class="line">NEW_IMAGE=<span class="variable">$2</span></span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;/opt/app-<span class="variable">$&#123;STAGE&#125;</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 记下当前健康版本，先把新镜像拉下来</span></span><br><span class="line">PREV_IMAGE=$(<span class="built_in">cat</span> .backend-image 2&gt;/dev/null || <span class="literal">true</span>)</span><br><span class="line"><span class="built_in">export</span> BACKEND_IMAGE=<span class="variable">$NEW_IMAGE</span></span><br><span class="line">docker pull <span class="string">&quot;<span class="variable">$NEW_IMAGE</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 备份数据库，用临时容器执行迁移，失败就直接退出</span></span><br><span class="line">./backup-db.sh</span><br><span class="line">docker compose run --<span class="built_in">rm</span> flyway migrate</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 切换并等待健康检查</span></span><br><span class="line"><span class="keyword">if</span> docker compose up -d --<span class="built_in">wait</span> --wait-timeout 90 backend; <span class="keyword">then</span></span><br><span class="line">  <span class="built_in">echo</span> <span class="string">&quot;<span class="variable">$NEW_IMAGE</span>&quot;</span> &gt; .backend-image</span><br><span class="line">  <span class="built_in">exit</span> 0</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">docker compose logs --<span class="built_in">tail</span> 200 backend || <span class="literal">true</span></span><br><span class="line"><span class="keyword">if</span> [ -n <span class="string">&quot;<span class="variable">$PREV_IMAGE</span>&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">  BACKEND_IMAGE=<span class="variable">$PREV_IMAGE</span> docker compose up -d --<span class="built_in">wait</span> --wait-timeout 90 backend</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"><span class="built_in">exit</span> 1  <span class="comment"># 回滚成功也要让这次发布显示失败</span></span><br></pre></td></tr></table></figure>
+
+<p>这里的 90 秒是一次等待的配置值。用户实际感受到的中断还要算上容器重建、回滚和旧应用重新启动的时间。如果选课或查分时需要平滑切换，可以同时运行蓝、绿两套实例，等新实例健康之后再切换 Nginx 的流量入口。数据库变更仍要兼容两套应用。</p>
+<h2 id="一次改了前后端，谁先发？"><a href="#一次改了前后端，谁先发？" class="headerlink" title="一次改了前后端，谁先发？"></a>一次改了前后端，谁先发？</h2><p>只改页面样式时，Vue 可以独立发布。如果新页面依赖新接口，就让后端先上线并通过健康检查，再部署 Vue。后端保留对旧前端的兼容，因为上线过程中，已经打开页面的浏览器可能还在运行上一版 JavaScript。</p>
+<p>两个由 <code>push</code> 独立触发的 workflow 各跑各的。要自动保证顺序，可以用同一个发布 workflow 编排后端和前端两个 job，用 <code>needs</code> 让前端等待后端。已有的部署逻辑可以通过 <code>workflow_call</code> 抽成可复用 workflow。做目录判断时也要把纯前端改动算进去，前端 job 应允许在确实没有后端变更时独立发布，因为 <code>needs</code> 默认会将上游 job 的跳过传递给下游。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds">GitHub Actions <code>needs</code></a> · <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows">GitHub Actions 可复用 workflow</a></p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># release.yml：先判断改了哪些目录，再按顺序调用两个部署 workflow</span></span><br><span class="line"><span class="attr">on:</span></span><br><span class="line">  <span class="attr">push:</span></span><br><span class="line">    <span class="attr">branches:</span> [<span class="string">master</span>, <span class="string">test</span>]</span><br><span class="line">    <span class="attr">paths:</span> [<span class="string">&#x27;backend/**&#x27;</span>, <span class="string">&#x27;web/**&#x27;</span>]</span><br><span class="line"></span><br><span class="line"><span class="attr">jobs:</span></span><br><span class="line">  <span class="attr">changes:</span></span><br><span class="line">    <span class="attr">runs-on:</span> <span class="string">ubuntu-latest</span></span><br><span class="line">    <span class="attr">outputs:</span></span><br><span class="line">      <span class="attr">backend:</span> <span class="string">$&#123;&#123;</span> <span class="string">steps.filter.outputs.backend</span> <span class="string">&#125;&#125;</span></span><br><span class="line">      <span class="attr">web:</span> <span class="string">$&#123;&#123;</span> <span class="string">steps.filter.outputs.web</span> <span class="string">&#125;&#125;</span></span><br><span class="line">    <span class="attr">steps:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">uses:</span> <span class="string">actions/checkout@v4</span></span><br><span class="line">      <span class="bullet">-</span> <span class="attr">id:</span> <span class="string">filter</span></span><br><span class="line">        <span class="attr">uses:</span> <span class="string">dorny/paths-filter@v3</span></span><br><span class="line">        <span class="attr">with:</span></span><br><span class="line">          <span class="attr">filters:</span> <span class="string">|</span></span><br><span class="line"><span class="string">            backend:</span></span><br><span class="line"><span class="string">              - &#x27;backend/**&#x27;</span></span><br><span class="line"><span class="string">            web:</span></span><br><span class="line"><span class="string">              - &#x27;web/**&#x27;</span></span><br><span class="line"><span class="string"></span></span><br><span class="line">  <span class="attr">backend:</span></span><br><span class="line">    <span class="attr">needs:</span> <span class="string">changes</span></span><br><span class="line">    <span class="attr">if:</span> <span class="string">needs.changes.outputs.backend</span> <span class="string">==</span> <span class="string">&#x27;true&#x27;</span></span><br><span class="line">    <span class="attr">permissions:</span></span><br><span class="line">      <span class="attr">contents:</span> <span class="string">read</span></span><br><span class="line">      <span class="attr">packages:</span> <span class="string">write</span></span><br><span class="line">    <span class="attr">uses:</span> <span class="string">./.github/workflows/deploy-java.yml</span></span><br><span class="line">    <span class="attr">secrets:</span> <span class="string">inherit</span></span><br><span class="line"></span><br><span class="line">  <span class="attr">web:</span></span><br><span class="line">    <span class="attr">needs:</span> [<span class="string">changes</span>, <span class="string">backend</span>]</span><br><span class="line">    <span class="comment"># 后端被跳过时照常发布；后端失败或被取消时不发前端</span></span><br><span class="line">    <span class="attr">if:</span> <span class="string">$&#123;&#123;</span> <span class="type">!failure()</span> <span class="string">&amp;&amp;</span> <span class="type">!cancelled()</span> <span class="string">&amp;&amp;</span> <span class="string">needs.changes.outputs.web</span> <span class="string">==</span> <span class="string">&#x27;true&#x27;</span> <span class="string">&#125;&#125;</span></span><br><span class="line">    <span class="attr">permissions:</span></span><br><span class="line">      <span class="attr">contents:</span> <span class="string">read</span></span><br><span class="line">      <span class="attr">packages:</span> <span class="string">write</span></span><br><span class="line">    <span class="attr">uses:</span> <span class="string">./.github/workflows/deploy-vue.yml</span></span><br><span class="line">    <span class="attr">secrets:</span> <span class="string">inherit</span></span><br></pre></td></tr></table></figure>
+
+<p>采用这种编排时，要把 <code>deploy-java.yml</code> 和 <code>deploy-vue.yml</code> 的触发改成 <code>on: workflow_call</code>，否则同一次推送会被它们自己的 <code>push</code> 触发和 <code>release.yml</code> 各部署一遍。被调用的 workflow 拿不到比调用方更多的 <code>GITHUB_TOKEN</code> 权限，所以调用的 job 上也要写 <code>packages: write</code>。</p>
+<h2 id="服务器在内网怎么办？"><a href="#服务器在内网怎么办？" class="headerlink" title="服务器在内网怎么办？"></a>服务器在内网怎么办？</h2><p>小机器可以把编译交给 GitHub-hosted runner，通过有固定映射端口的 SSH 入口部署，服务器只拉镜像和运行容器。把 <code>SERVER_PORT</code> 传给 SSH Action 的 <code>port</code> 参数，用专用部署账号和私钥，配置主机指纹校验。如果采用 frp，端口和代理怎么配，可以接着看我之前的文章。 <a href="/posts/d68a06f9/">在 Linux 中安装 frp</a> · <a target="_blank" rel="noopener" href="https://github.com/appleboy/ssh-action">SSH Action</a></p>
+<p>如果内网允许机器主动连 GitHub，也可以用 self-hosted runner 接收任务，省掉公网 SSH 入口。runner 可以继续从镜像仓库拉镜像，也可以在资源够用时本地构建。由于它会在内网执行仓库的 job，部署用的 runner 应只接受可信仓库和受控 workflow。自己维护的 runner 不消耗 GitHub-hosted runner 的计费分钟，机器和维护成本仍由自己承担，GitHub 也有 job 执行上限。 <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/reference/runners/self-hosted-runners">GitHub self-hosted runner</a> · <a target="_blank" rel="noopener" href="https://docs.github.com/en/actions/reference/limits">GitHub Actions 用量与限制</a></p>
+<h2 id="怎么验收这套配置？"><a href="#怎么验收这套配置？" class="headerlink" title="怎么验收这套配置？"></a>怎么验收这套配置？</h2><p>我会在测试环境上推送三次：</p>
+<ol>
+<li><strong>只改 <code>web/</code>。</strong> 确认只跑了 Vue 的部署，后端容器没有重启。</li>
+<li><strong>改一个需要同步上线的接口。</strong> 确认新页面是在后端通过健康检查之后才发布的。</li>
+<li><strong>发布一个健康检查必定失败的测试镜像。</strong> 核对 Actions 里的失败记录、回滚后的镜像 digest 和实际接口响应。</li>
+</ol>
+<p>三次都符合预期，再把同样的配置用到 <code>master</code>。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://blog.simon996.com">Simon</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://blog.simon996.com/posts/monorepo-github-actions/">https://blog.simon996.com/posts/monorepo-github-actions/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://blog.simon996.com" target="_blank">Simon's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Jenkins/">Jenkins</a><a class="post-meta__tags" href="/tags/GitHub-Actions/">GitHub Actions</a><a class="post-meta__tags" href="/tags/Docker/">Docker</a><a class="post-meta__tags" href="/tags/Monorepo/">Monorepo</a></div><div class="post-share"><div class="social-share" data-image="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</div></div><div class="info-2"><div class="info-item-1"> 这是一个写给零基础同学的系列，目标是让你在用 AI 写代码、和同学一起开发项目时，知道自己（和 AI）在干什么。  第一篇：Git 和 GitHub 是什么（本篇） 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR  整个系列只讲概念，不讲具体软件怎么点。实际操作我们主要交给 AI 去做，但你必须看得懂它在做什么，否则出了问题你连该问什么都不知道。  先从一个熟悉的场景说起 📄你一定见过（或者亲手做过）这样的文件夹： 1234567毕业论文.docx毕业论文_修改版.docx毕业论文_修改版2.docx毕业论文_最终版.docx毕业论文_最终版_老师改过.docx毕业论文_最终版_真的最终版.docx毕业论文_最终版_真的最终版_打死不改了.docx  这就是最原始的“版本管理”：怕改坏了回不去，就复制一份。问题也很明显：  文件越来越多，哪个是最新的？ 第 3 版和第 5 版到底差在哪？ 只能自己一行一行对比 三个人一起写，每人手里一份，最后怎么合到一起？  写代码的时候，这个问题会放大十倍。尤其是现在我们用 AI 写代码：  你让 AI “帮我优化一...</div></div></div></a><a class="pagination-related" href="/posts/ai-video-doubao/" title="零基础学AI视频（六）：用豆包生成第一条视频"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">零基础学AI视频（六）：用豆包生成第一条视频</div></div><div class="info-2"><div class="info-item-1">零基础学AI视频（六）：用豆包生成第一条视频前面我们聊过本地部署、工作流和中转站。如果你只是想先体验 AI 视频，不想一开始就安装模型、配置显卡，也可以试试豆包的视频生成功能。 这篇继续使用第一篇里的橘猫例子：输入一段画面描述，尝试生成一个短镜头，再看看如何检查和调整结果。  本文的入门操作基于公开资料整理；文末附有一次实际测试记录，该次测试未收到生成结果，功能效果仍待验证。豆包的入口名称、功能、额度和收费可能随版本及账号变化，请以实际页面为准。  一、先理解：豆包是怎么帮你做视频的？你告诉豆包希望出现什么画面，视频生成模型会根据文字或可用的参考素材生成一段动态视频。它不是在网上直接搜索一段现成视频，也不需要你自己购买显卡来运行模型。 豆包官方模型说明列出了端内的视频生成模型。使用豆包 App 的视频生成，与通过其他平台调用模型接口，是不同的使用方式；这篇只介绍普通用户在豆包里尝试生成。 可以把流程理解为： 1描述想要的画面 → 选择视频生成 → 等待结果 → 检查、保存和调整  二、开始前准备什么？ 一部能联网的手机，安装并打开豆包 App，按页面提示登录。 一段想要生成的画面...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/485afe2b/" title="在1Panel中使用Jenkins--创建Springboot任务"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-17</div><div class="info-item-2">在1Panel中使用Jenkins--创建Springboot任务</div></div><div class="info-2"><div class="info-item-1">通过 jenkins，我们可以实现让 jenkins 使用 git 拉取 springboot 项目，编译后使其在服务器中运行。 为此我们需要配置 Maven，jdk 环境，以及编写使其运行的脚本。在这里我使用的是 docker 容器运行的方式。 环境准备我们需要 jenkins 容器中拥有 Maven，jdk。如果没有的请在本机中下载 Maven 和 jdk，然后编辑 jenkins容器，添加新的挂载，将宿主机的 Maven 和 jdk 挂载的/opt路径下，如：  1.创建任务输入项目名 选择 Maven 项目 点击确定  2.配置任务输入项目描述 源码管理输入项目 git 地址，最好是 ssh 地址  如果是私有仓库需要添加凭证-Credentials 指定对应的分支  build添加Maven options 1clean install -Dmaven.test.skip=true   Post Steps添加执行 shell 用于做发送前预处理 如以下命令，将 Dockerfile 拷贝到Maven打包生成的target 目录中，更改文件名再打成tar 包，方便后续文...</div></div></div></a><a class="pagination-related" href="/posts/ad1ea3d/" title="在1Panel中使用Jenkins（一）安装Jenkins"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-06-13</div><div class="info-item-2">在1Panel中使用Jenkins（一）安装Jenkins</div></div><div class="info-2"><div class="info-item-1">1Panel是什么 1Panel 是一个现代化、开源的 Linux 服务器运维管理面板。  1Panel基于Docker，所有安装的软件都是Docker容器，对服务器入侵性较小 Jenkins是什么Jenkins 是一个开源的自动化服务器软件，用于实现持续集成和持续交付（CI&#x2F;CD）流程。它提供了强大的工具和插件来帮助开发团队自动构建、测试和部署软件。 简单的来说就是可以自动化部署软件。 例如，平时我们的Java项目，部署需要以下步骤  在本地将项目打成jar包 将jar包发送到服务器 删除旧的jar包 运行新的jar包  这通常需要耗费大量的时间。而在使用Jenkins创建好job后，我们部署java项目只需要以下步骤：  将代码推送到git仓库 在Jenkins中点击构建  如果配置了Webhook的话只需要一步  将代码推送到git仓库  所以使用Jenkins后，我们可以更简单、快捷的部署项目，将更多的精力放在项目开发上。  前置条件 服务器中安装 [1Panel](在线安装 - 1Panel 文档) 本地防火墙开放以下使用到的所有端口 如果是云服务器，需要在安...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Simon</div><div class="author-info-description">Hello World</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/simon-996"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E9%80%81%E4%B8%80%E6%AC%A1%EF%BC%8C%E8%AF%A5%E8%B7%91%E5%93%AA%E6%9D%A1%E6%B5%81%E6%B0%B4%E7%BA%BF%EF%BC%9F"><span class="toc-number">1.</span> <span class="toc-text">推送一次，该跑哪条流水线？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A8%E5%88%B0-test-%E5%92%8C%E6%8E%A8%E5%88%B0-master-%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="toc-number">2.</span> <span class="toc-text">推到 test 和推到 master 有什么区别？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E6%8F%90%E4%BA%A4%E5%88%B0%E6%9C%8D%E5%8A%A1%E5%99%A8%E4%B8%8A%E7%9A%84%E9%95%9C%E5%83%8F"><span class="toc-number">3.</span> <span class="toc-text">从提交到服务器上的镜像</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%91%E5%B8%83%E5%A4%B1%E8%B4%A5%E4%BB%A5%E5%90%8E%EF%BC%8C%E6%97%A7%E7%89%88%E6%9C%AC%E8%BF%98%E8%83%BD%E8%B5%B7%E6%9D%A5%E5%90%97%EF%BC%9F"><span class="toc-number">4.</span> <span class="toc-text">发布失败以后，旧版本还能起来吗？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E6%AC%A1%E6%94%B9%E4%BA%86%E5%89%8D%E5%90%8E%E7%AB%AF%EF%BC%8C%E8%B0%81%E5%85%88%E5%8F%91%EF%BC%9F"><span class="toc-number">5.</span> <span class="toc-text">一次改了前后端，谁先发？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%9C%A8%E5%86%85%E7%BD%91%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F"><span class="toc-number">6.</span> <span class="toc-text">服务器在内网怎么办？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%8E%E4%B9%88%E9%AA%8C%E6%94%B6%E8%BF%99%E5%A5%97%E9%85%8D%E7%BD%AE%EF%BC%9F"><span class="toc-number">7.</span> <span class="toc-text">怎么验收这套配置？</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/monorepo-github-actions/" title="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</a><time datetime="2026-12-03T16:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/ai-video-doubao/" title="零基础学AI视频（六）：用豆包生成第一条视频">零基础学AI视频（六）：用豆包生成第一条视频</a><time datetime="2026-11-14T02:00:00.000Z" title="发表于 2026-11-14 10:00:00">2026-11-14</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2019 - 2026 By Simon</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.outerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}</body></html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        if (typeof svg === 'string') {
+          openSvgInNewTab({ source: svg, initViewBox })
+          return
+        }
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+
+    // Avoid binding multiple times on themeChange/pjax
+    if (wrap.__mermaidGestureBound) return
+    wrap.__mermaidGestureBound = true
+
+    // Helper: map client (viewport) coordinate -> viewBox coordinate
+    const clientToViewBox = (clientX, clientY) => {
+      const rect = svg.getBoundingClientRect()
+      const vb = wrap.__mermaidCurViewBox || getSvgViewBox(svg)
+      const x = vb[0] + (clientX - rect.left) * (vb[2] / rect.width)
+      const y = vb[1] + (clientY - rect.top) * (vb[3] / rect.height)
+      return { x, y, rect, vb }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      startCenter: null
+    }
+
+    const clampVb = vb => {
+      const init = wrap.__mermaidInitViewBox || vb
+      const minW = init[2] * 0.1
+      const maxW = init[2] * 10
+      const minH = init[3] * 0.1
+      const maxH = init[3] * 10
+      vb[2] = clamp(vb[2], minW, maxW)
+      vb[3] = clamp(vb[3], minH, maxH)
+      return vb
+    }
+
+    const setCurVb = vb => {
+      vb = clampVb(vb)
+      wrap.__mermaidCurViewBox = vb
+      setSvgViewBox(svg, vb)
+    }
+
+    const onPointerDown = e => {
+      // Allow only primary button for mouse
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      if (state.pointers.size === 1) {
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        state.startCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      // Pan with 1 pointer
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = [...state.pointers.values()][0]
+        const prev = { x: e.clientX - e.movementX, y: e.clientY - e.movementY }
+        // movementX/Y unreliable on touch, compute from stored last position
+        const last = wrap.__mermaidLastSinglePointer || p
+        const dxClient = p.x - last.x
+        const dyClient = p.y - last.y
+        wrap.__mermaidLastSinglePointer = p
+
+        const { rect } = clientToViewBox(p.x, p.y)
+        const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        const dx = dxClient * (vb[2] / rect.width)
+        const dy = dyClient * (vb[3] / rect.height)
+        setCurVb([vb[0] - dx, vb[1] - dy, vb[2], vb[3]])
+        return
+      }
+
+      // Pinch zoom with 2 pointers
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist // dist bigger => zoom in (viewBox smaller)
+
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const centerClient = { x: cx, y: cy }
+
+        const pxy = clientToViewBox(centerClient.x, centerClient.y)
+        const cpx = pxy.x
+        const cpy = pxy.y
+
+        const vb = zoomAtPoint(state.startVb, factor, cpx, cpy)
+        setCurVb(vb)
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+        state.startCenter = null
+        wrap.__mermaidLastSinglePointer = null
+      } else if (state.pointers.size === 1) {
+        // reset single pointer baseline to avoid jump
+        wrap.__mermaidLastSinglePointer = [...state.pointers.values()][0]
+      }
+    }
+
+    // Wheel zoom (mouse/trackpad)
+    const onWheel = e => {
+      // ctrlKey on mac trackpad pinch; we treat both as zoom
+      e.preventDefault()
+      const delta = e.deltaY
+      const zoomFactor = delta > 0 ? 1.1 : 0.9
+      const { x, y } = clientToViewBox(e.clientX, e.clientY)
+      const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      setCurVb(zoomAtPoint(vb, zoomFactor, x, y))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (!init) return
+      wrap.__mermaidCurViewBox = init.slice()
+      setSvgViewBox(svg, init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown)
+    svg.addEventListener('pointermove', onPointerMove)
+    svg.addEventListener('pointerup', onPointerUpOrCancel)
+    svg.addEventListener('pointercancel', onPointerUpOrCancel)
+    svg.addEventListener('wheel', onWheel, { passive: false })
+    svg.addEventListener('dblclick', onDblClick)
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+
+      // Clear old render (themeChange/pjax will rerun)
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      item.__mermaidGestureBound = false
+
+      const config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        attachMermaidViewerButton(item)
+      }
+
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (true) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

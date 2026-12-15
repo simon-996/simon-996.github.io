@@ -1,0 +1,757 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Git 与 GitHub 入门（一）：Git 和 GitHub 是什么 | Simon's Blog</title><meta name="author" content="Simon"><meta name="copyright" content="Simon"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="这是一个写给零基础同学的系列，目标是让你在用 AI 写代码、和同学一起开发项目时，知道自己（和 AI）在干什么。  第一篇：Git 和 GitHub 是什么（本篇） 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR  整个系列只讲概念，不讲具体软件怎么点。实际操作我们主要交给 AI 去做，但你必须看得懂它在做什么，否则出了问题你连该问什么都不知道。  先从一个熟悉的场景说起">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">
+<meta property="og:url" content="https://blog.simon996.com/posts/git-github-1/index.html">
+<meta property="og:site_name" content="Simon&#39;s Blog">
+<meta property="og:description" content="这是一个写给零基础同学的系列，目标是让你在用 AI 写代码、和同学一起开发项目时，知道自己（和 AI）在干什么。  第一篇：Git 和 GitHub 是什么（本篇） 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR  整个系列只讲概念，不讲具体软件怎么点。实际操作我们主要交给 AI 去做，但你必须看得懂它在做什么，否则出了问题你连该问什么都不知道。  先从一个熟悉的场景说起">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg">
+<meta property="article:published_time" content="2026-12-13T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T03:04:16.889Z">
+<meta property="article:author" content="Simon">
+<meta property="article:tag" content="Git">
+<meta property="article:tag" content="GitHub">
+<meta property="article:tag" content="AI编程">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Git 与 GitHub 入门（一）：Git 和 GitHub 是什么",
+  "url": "https://blog.simon996.com/posts/git-github-1/",
+  "image": "https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg",
+  "datePublished": "2026-12-13T12:00:00.000Z",
+  "dateModified": "2026-12-14T03:04:16.889Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Simon",
+      "url": "https://blog.simon996.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg"><link rel="canonical" href="https://blog.simon996.com/posts/git-github-1/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Git 与 GitHub 入门（一）：Git 和 GitHub 是什么',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Simon's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 文章</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-14T03:04:16.889Z" title="更新于 2026-12-14 11:04:16">2026-12-14</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E5%85%B7/">工具</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p>这是一个写给<strong>零基础同学</strong>的系列，目标是让你在用 AI 写代码、和同学一起开发项目时，知道自己（和 AI）在干什么。</p>
+<ul>
+<li><strong>第一篇：Git 和 GitHub 是什么</strong>（本篇）</li>
+<li><a href="/posts/git-github-2/">第二篇：GitHub 账号、组织与仓库</a></li>
+<li><a href="/posts/git-github-3/">第三篇：多人协作、分支与 PR</a></li>
+</ul>
+<p>整个系列<strong>只讲概念，不讲具体软件怎么点</strong>。实际操作我们主要交给 AI 去做，但你必须看得懂它在做什么，否则出了问题你连该问什么都不知道。</p>
+</blockquote>
+<h2 id="先从一个熟悉的场景说起-📄"><a href="#先从一个熟悉的场景说起-📄" class="headerlink" title="先从一个熟悉的场景说起 📄"></a>先从一个熟悉的场景说起 📄</h2><p>你一定见过（或者亲手做过）这样的文件夹：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">毕业论文.docx</span><br><span class="line">毕业论文_修改版.docx</span><br><span class="line">毕业论文_修改版2.docx</span><br><span class="line">毕业论文_最终版.docx</span><br><span class="line">毕业论文_最终版_老师改过.docx</span><br><span class="line">毕业论文_最终版_真的最终版.docx</span><br><span class="line">毕业论文_最终版_真的最终版_打死不改了.docx</span><br></pre></td></tr></table></figure>
+
+<p>这就是最原始的“版本管理”：怕改坏了回不去，就复制一份。问题也很明显：</p>
+<ul>
+<li>文件越来越多，<strong>哪个是最新的？</strong></li>
+<li>第 3 版和第 5 版<strong>到底差在哪？</strong> 只能自己一行一行对比</li>
+<li>三个人一起写，每人手里一份，<strong>最后怎么合到一起？</strong></li>
+</ul>
+<p>写代码的时候，这个问题会放大十倍。尤其是现在我们用 AI 写代码：</p>
+<blockquote>
+<p>你让 AI “帮我优化一下登录页面”，它一口气改了 12 个文件。运行一看，页面白屏了。</p>
+<p>你想回到改之前的样子 —— 却发现<strong>回不去了</strong>。</p>
+</blockquote>
+<p><strong>Git 就是用来解决这些问题的。</strong></p>
+<h2 id="Git-是什么-🎮"><a href="#Git-是什么-🎮" class="headerlink" title="Git 是什么 🎮"></a>Git 是什么 🎮</h2><p>一句话：<strong>Git 是一个给代码“存档”的工具</strong>，专业叫法是“版本控制系统”。</p>
+<p>最好的类比是<strong>打游戏存档</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>打游戏</th>
+<th>用 Git</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>打 Boss 前先存个档</td>
+<td>让 AI 大改代码前，先存个档</td>
+</tr>
+<tr>
+<td>打输了就读档重来</td>
+<td>代码改坏了，就回到上一个存档</td>
+</tr>
+<tr>
+<td>存档列表里能看到每个档的时间、关卡</td>
+<td>能看到每次存档的时间、作者、改了什么</td>
+</tr>
+<tr>
+<td>存档不会互相覆盖</td>
+<td>每次存档都会永久保留，随时能回到任意一个</td>
+</tr>
+</tbody></table>
+<p>在 Git 里，“存一次档”就叫做一次 <strong>commit（提交）</strong>。</p>
+<p>每次 commit，Git 会记下这几样东西：</p>
+<ul>
+<li><strong>谁</strong>存的档（作者）</li>
+<li><strong>什么时候</strong>存的</li>
+<li><strong>改了什么</strong>（哪些文件、哪几行）</li>
+<li><strong>为什么改</strong>（存档时写的一句说明，叫做 commit message，比如“修复登录按钮点击没反应的问题”）</li>
+</ul>
+<blockquote>
+<p>💡 Git 不会每次都把整个项目复制一遍，它只记录<strong>变化的部分</strong>。有点像 Word 的“修订模式”：红色是删掉的，绿色是新增的。这些变化叫做 <strong>diff（差异）</strong>。</p>
+</blockquote>
+<p>下图是 GitHub 上显示的一段真实 diff：红色带 <code>-</code> 的行是删掉的，绿色带 <code>+</code> 的行是新增的。</p>
+<p><img src="/posts/git-github-1/diff.png" alt="GitHub 上的 diff：红色是删除，绿色是新增"></p>
+<h3 id="仓库：带“时光机”的文件夹"><a href="#仓库：带“时光机”的文件夹" class="headerlink" title="仓库：带“时光机”的文件夹"></a>仓库：带“时光机”的文件夹</h3><p>被 Git 管理起来的项目文件夹，就叫做一个 <strong>仓库（Repository，简称 repo）</strong>。</p>
+<p>它看起来和普通文件夹没什么两样，唯一的区别是里面多了一个隐藏的 <code>.git</code> 文件夹 —— 这就是<strong>存档本</strong>，所有历史存档都在里面。</p>
+<blockquote>
+<p>⚠️ 不要手动删除或修改 <code>.git</code> 文件夹，删了它，所有存档历史就没了，这个文件夹就退回成普通文件夹。</p>
+</blockquote>
+<h3 id="存档前的“装箱”：三个区域"><a href="#存档前的“装箱”：三个区域" class="headerlink" title="存档前的“装箱”：三个区域"></a>存档前的“装箱”：三个区域</h3><p>Git 存档不是“一键全存”，而是分了三步。我们用<strong>寄快递</strong>来理解：</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>类比</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工作区</td>
+<td>摊在桌上的东西</td>
+<td>你（或 AI）正在修改的文件</td>
+</tr>
+<tr>
+<td>暂存区</td>
+<td>已经装进快递箱、还没封口</td>
+<td>挑出来“这次要存档”的改动</td>
+</tr>
+<tr>
+<td>本地仓库</td>
+<td>封箱、贴好快递单</td>
+<td>正式完成一次存档（commit）</td>
+</tr>
+</tbody></table>
+<pre><code class="highlight mermaid">flowchart LR
+    A[&quot;工作区&lt;br/&gt;桌上的东西&quot;] -- &quot;git add&lt;br/&gt;装箱&quot; --&gt; B[&quot;暂存区&lt;br/&gt;快递箱&quot;]
+    B -- &quot;git commit&lt;br/&gt;封箱贴单&quot; --&gt; C[&quot;本地仓库&lt;br/&gt;存档完成&quot;]</code></pre>
+
+<p>为什么要多一个“装箱”的步骤？因为桌上的东西不一定都要寄。比如你同时改了“登录页面”和“首页颜色”，可以先把登录页面的改动装箱存档，再单独存首页的，这样每个存档都干净、好找。</p>
+<blockquote>
+<p>💡 实际使用中，AI 一般会帮你把“装箱 + 封箱”一起做完，你知道有这么回事就行。</p>
+</blockquote>
+<h3 id="几个基础命令，知道意思就行"><a href="#几个基础命令，知道意思就行" class="headerlink" title="几个基础命令，知道意思就行"></a>几个基础命令，知道意思就行</h3><p>你不用背命令，但 AI 在执行的时候，你要能看懂它在干嘛：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>意思</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>git init</code></td>
+<td>把一个普通文件夹变成 Git 仓库</td>
+<td>给文件夹装上存档功能</td>
+</tr>
+<tr>
+<td><code>git status</code></td>
+<td>查看现在有哪些文件被改了</td>
+<td>看看桌上摊了哪些东西</td>
+</tr>
+<tr>
+<td><code>git diff</code></td>
+<td>查看具体改了哪些内容</td>
+<td>打开修订模式看红绿标记</td>
+</tr>
+<tr>
+<td><code>git add</code></td>
+<td>把改动放进暂存区</td>
+<td>装进快递箱</td>
+</tr>
+<tr>
+<td><code>git commit</code></td>
+<td>正式存档，并写一句说明</td>
+<td>封箱、贴快递单</td>
+</tr>
+<tr>
+<td><code>git log</code></td>
+<td>查看存档历史</td>
+<td>翻看存档列表</td>
+</tr>
+</tbody></table>
+<h2 id="为什么用-AI-写代码，更需要-Git-🤖"><a href="#为什么用-AI-写代码，更需要-Git-🤖" class="headerlink" title="为什么用 AI 写代码，更需要 Git 🤖"></a>为什么用 AI 写代码，更需要 Git 🤖</h2><p>很多同学会想：“代码都是 AI 写的，我还要学 Git 干嘛？” 恰恰相反，<strong>用 AI 写代码的人，比谁都需要 Git</strong>：</p>
+<ol>
+<li><strong>AI 改得又多又快</strong>：人一次改几行，AI 一次改十几个文件。改坏了，没有存档就只能硬着头皮修。</li>
+<li><strong>AI 会“自信地犯错”</strong>：它说“已修复”，不代表真修好了。有存档，你随时能退回去，换个说法让它重来。</li>
+<li><strong>看清 AI 到底改了什么</strong>：通过 diff，你能清楚看到 AI 动了哪些文件、哪几行，而不是两眼一抹黑。</li>
+<li><strong>存档就是后悔药</strong>：大胆让 AI 尝试，失败了读档就行，试错成本几乎为零。</li>
+</ol>
+<p>记住一个最重要的习惯：</p>
+<blockquote>
+<p>✅ <strong>让 AI 动手前，先存档；改好了、测过能用，再存档。</strong></p>
+</blockquote>
+<p>你可以直接这样对 AI 说：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">先帮我把当前的改动提交一下，提交信息写清楚改了什么。</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">看看上次提交之后，你都改了哪些文件，简单给我解释一下。</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">这次改坏了，帮我放弃所有未提交的改动，回到上一次提交的状态。</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>⚠️ 最后一句是“读档”操作，<strong>没存档的改动会永久丢失</strong>。所以才要养成勤存档的习惯。</p>
+</blockquote>
+<h2 id="GitHub-是什么-☁️"><a href="#GitHub-是什么-☁️" class="headerlink" title="GitHub 是什么 ☁️"></a>GitHub 是什么 ☁️</h2><p>Git 解决了“存档”的问题，但这些存档都在<strong>你自己的电脑上</strong>。那么：</p>
+<ul>
+<li>电脑坏了、丢了，存档怎么办？</li>
+<li>我在实验室的电脑写了一半，回宿舍想接着写怎么办？</li>
+<li>我和同学怎么拿到彼此的代码？</li>
+</ul>
+<p>这就需要 <strong>GitHub</strong> 了。继续用游戏来类比：</p>
+<blockquote>
+<p><strong>Git 是游戏里的存档功能，GitHub 是 Steam 的云存档 + 联机大厅。</strong></p>
+</blockquote>
+<ul>
+<li><strong>云存档</strong>：把你电脑上的存档上传到云端，换台电脑也能接着玩，电脑坏了存档也不会丢。</li>
+<li><strong>联机大厅</strong>：大家把存档放在同一个地方，可以看到彼此的进度，一起打同一个关卡。</li>
+</ul>
+<p>GitHub 是全世界最大的代码托管平台，你可以把它理解成<strong>程序员的网盘 + 协作办公室 + 朋友圈</strong>。</p>
+<h3 id="Git-和-GitHub-不是一回事"><a href="#Git-和-GitHub-不是一回事" class="headerlink" title="Git 和 GitHub 不是一回事"></a>Git 和 GitHub 不是一回事</h3><p>这是新手最常搞混的地方：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Git</th>
+<th>GitHub</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>是什么</td>
+<td>一个软件（工具）</td>
+<td>一个网站（平台）</td>
+</tr>
+<tr>
+<td>在哪里</td>
+<td>装在你自己的电脑上</td>
+<td>在互联网上</td>
+</tr>
+<tr>
+<td>能不能单独用</td>
+<td>能，不联网也能存档</td>
+<td>要配合 Git 使用</td>
+</tr>
+<tr>
+<td>类比</td>
+<td>游戏的存档功能</td>
+<td>Steam 云存档 + 联机大厅</td>
+</tr>
+<tr>
+<td>同类产品</td>
+<td>——</td>
+<td>Gitee（码云）、GitLab 等</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 Git 和 GitHub 的关系，就像“邮件”和“QQ 邮箱”的关系：邮件是一种通用的东西，QQ 邮箱只是提供邮件服务的其中一家。同理，GitHub 只是提供 Git 托管服务的其中一家，只不过是最大、最流行的那家。</p>
+</blockquote>
+<h3 id="为什么要用-GitHub"><a href="#为什么要用-GitHub" class="headerlink" title="为什么要用 GitHub"></a>为什么要用 GitHub</h3><ol>
+<li><strong>备份</strong>：代码放在云端，电脑坏了也不怕。</li>
+<li><strong>多设备同步</strong>：在哪台电脑上都能接着写。</li>
+<li><strong>团队协作</strong>：多人一起开发一个项目，这是我们这个系列的重点。</li>
+<li><strong>作品集</strong>：你的 GitHub 主页就是你的“技术简历”，很多公司招聘时会看。</li>
+<li><strong>开源世界</strong>：全世界大量优秀的开源项目都在 GitHub 上，可以学习、使用，甚至参与贡献。</li>
+<li><strong>和 AI 工具深度集成</strong>：现在主流的 AI 编程工具都能直接操作 Git 和 GitHub，帮你提交代码、创建 PR、甚至审查代码。</li>
+</ol>
+<h2 id="本地仓库和远程仓库-🔄"><a href="#本地仓库和远程仓库-🔄" class="headerlink" title="本地仓库和远程仓库 🔄"></a>本地仓库和远程仓库 🔄</h2><p>有了 GitHub 之后，同一个项目会有两份仓库：</p>
+<ul>
+<li><strong>本地仓库</strong>：在你电脑上的那份</li>
+<li><strong>远程仓库</strong>：在 GitHub 上的那份（远程仓库在 Git 里默认叫 <code>origin</code>）</li>
+</ul>
+<p>它们之间通过三个动作同步：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>意思</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>git clone</code></td>
+<td>把 GitHub 上的仓库完整下载到电脑上（只在第一次做）</td>
+<td>第一次在新电脑上下载云存档</td>
+</tr>
+<tr>
+<td><code>git push</code></td>
+<td>把本地的新存档上传到 GitHub</td>
+<td>上传存档到云端</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>把 GitHub 上别人的新存档拉到本地</td>
+<td>同步队友的最新进度</td>
+</tr>
+</tbody></table>
+<pre><code class="highlight mermaid">flowchart LR
+    R[&quot;GitHub 远程仓库&lt;br/&gt;云存档&quot;]
+    L[&quot;你电脑上的本地仓库&lt;br/&gt;本地存档&quot;]
+    R -- &quot;git clone&lt;br/&gt;第一次下载&quot; --&gt; L
+    R -- &quot;git pull&lt;br/&gt;同步别人的进度&quot; --&gt; L
+    L -- &quot;git push&lt;br/&gt;上传自己的存档&quot; --&gt; R</code></pre>
+
+<blockquote>
+<p>⚠️ 新手常见误区：<strong>commit 了不等于上传了</strong>。commit 只是存在了你自己的电脑上，只有 push 之后，GitHub 上（和你的队友）才能看到。</p>
+</blockquote>
+<h2 id="小结-📝"><a href="#小结-📝" class="headerlink" title="小结 📝"></a>小结 📝</h2><ul>
+<li><strong>Git</strong>：给代码存档的工具。一次存档叫 <strong>commit</strong>，被 Git 管理的文件夹叫<strong>仓库</strong>。</li>
+<li><strong>GitHub</strong>：放 Git 仓库的网站，相当于<strong>云存档 + 联机大厅</strong>。</li>
+<li><strong>Git ≠ GitHub</strong>：一个是工具，一个是平台。</li>
+<li><strong>clone &#x2F; push &#x2F; pull</strong>：下载云存档 &#x2F; 上传存档 &#x2F; 同步别人的存档。</li>
+<li><strong>最重要的习惯</strong>：让 AI 动手前先存档，改好测过再存档，存档后记得 push。</li>
+</ul>
+<p>下一篇我们来看 GitHub 上的<strong>账号、组织和仓库</strong>：一个团队是怎么在 GitHub 上“安家”的。</p>
+<p>👉 <a href="/posts/git-github-2/">第二篇：GitHub 账号、组织与仓库</a></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://blog.simon996.com">Simon</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://blog.simon996.com/posts/git-github-1/">https://blog.simon996.com/posts/git-github-1/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://blog.simon996.com" target="_blank">Simon's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Git/">Git</a><a class="post-meta__tags" href="/tags/GitHub/">GitHub</a><a class="post-meta__tags" href="/tags/AI%E7%BC%96%E7%A8%8B/">AI编程</a></div><div class="post-share"><div class="social-share" data-image="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</div></div><div class="info-2"><div class="info-item-1"> 这是“Git 与 GitHub 入门”系列的第二篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库（本篇） 第三篇：多人协作、分支与 PR   上一篇我们知道了：Git 是存档工具，GitHub 是云存档 + 联机大厅。这一篇来看看，一个团队是怎么在 GitHub 上“安家”的：账号 → 组织 → 仓库。 先打个比方：GitHub 是一栋写字楼 🏢把 GitHub 想象成一栋巨大的写字楼：    GitHub 里的概念 写字楼里的类比    个人账号 你的工牌，进出大楼、签名都靠它   组织（Organization） 入驻大楼的一家公司 &#x2F; 社团   团队（Team） 公司里的部门 &#x2F; 小组   仓库（Repository） 一个项目的办公室，资料、任务、审批都在里面   flowchart TD     G[&quot;GitHub 写字楼&quot;] --&gt; O[&quot;组织：我们的团队&quot;]     G --&gt; P[&quot;个人账号：你自己&quot;]     O --&gt; ...</div></div></div></a><a class="pagination-related" href="/posts/monorepo-github-actions/" title="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</div></div><div class="info-2"><div class="info-item-1">我把手上一个教务系统的部署从 Jenkins 换成了 GitHub Actions。这个项目有 Java API、Vue 前端和 Flutter 客户端，三端放在同一个仓库里。起因是一次很普通的改动：我只改了 Vue 前端，代码一推，Java API 也跟着部署了一遍。 以前我习惯把前端和后端拆成两个仓库，一个 xx-api，一个 xx-web。有人写前端，有人写后端，各自的部署也是分开的。后来我手上的项目经常一个人从后端写到客户端。改一个接口时，我通常要同时看 Java、Vue 和 Flutter，两边的文档还得记得同步。放进一个仓库后，可以在同一个提交里改接口、改调用方、更新文档，自己回看或者让 AI 帮着改代码时，上下文也在一起。 代码合在一起以后，原来的 Jenkins 任务还是按整仓部署。Jenkins 的 Declarative Pipeline 有 when &#123; changeset &#39;backend/**&#39; &#125;，也能给各阶段加上变更判断。对我这个项目，在 GitHub Actions 的触发条件里直接写清楚哪些路径会启动哪条流水线...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-13</div><div class="info-item-2">Git 与 GitHub 入门（三）：多人协作、分支与 PR</div></div><div class="info-2"><div class="info-item-1"> 这是“Git 与 GitHub 入门”系列的第三篇，也是最重要的一篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库 第三篇：多人协作、分支与 PR（本篇）   前两篇我们搞清楚了存档（commit）、云存档（GitHub）、组织和仓库。现在大家都在同一个组织、同一个仓库里了。这一篇解决最核心的问题：几个人怎么同时改一个仓库，还不打架？ 如果大家都直接改，会发生什么 💥假设小明、小红、小刚三个人一起做一个网站，大家都直接在同一份代码上改，然后上传：  小明改了首页，上传了；小红没同步，在旧版本上改完也上传了 —— 小明的改动可能被冲掉。 小刚让 AI 改了一大堆代码，没测试就上传了 —— 整个网站跑不起来，所有人都被卡住。 网站坏了，大家互相问“谁改的？改了啥？”—— 没人说得清。  就像三个人同时在同一份 Word 文档上直接改，还没有修订记录，最后一定是一团糟。 我们需要的是一套规矩：每个人在自己的草稿上改，改完提交申请，审核通过了才能写进正式版。 这套规矩就是：分支（Branch）+ PR（Pull Request）。 分支：复印一...</div></div></div></a><a class="pagination-related" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-13</div><div class="info-item-2">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</div></div><div class="info-2"><div class="info-item-1"> 这是“Git 与 GitHub 入门”系列的第二篇。  第一篇：Git 和 GitHub 是什么 第二篇：GitHub 账号、组织与仓库（本篇） 第三篇：多人协作、分支与 PR   上一篇我们知道了：Git 是存档工具，GitHub 是云存档 + 联机大厅。这一篇来看看，一个团队是怎么在 GitHub 上“安家”的：账号 → 组织 → 仓库。 先打个比方：GitHub 是一栋写字楼 🏢把 GitHub 想象成一栋巨大的写字楼：    GitHub 里的概念 写字楼里的类比    个人账号 你的工牌，进出大楼、签名都靠它   组织（Organization） 入驻大楼的一家公司 &#x2F; 社团   团队（Team） 公司里的部门 &#x2F; 小组   仓库（Repository） 一个项目的办公室，资料、任务、审批都在里面   flowchart TD     G[&quot;GitHub 写字楼&quot;] --&gt; O[&quot;组织：我们的团队&quot;]     G --&gt; P[&quot;个人账号：你自己&quot;]     O --&gt; ...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://simon-picgo-img.oss-cn-chengdu.aliyuncs.com/221749645517_.pic.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Simon</div><div class="author-info-description">Hello World</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">29</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">31</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/simon-996"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E4%BB%8E%E4%B8%80%E4%B8%AA%E7%86%9F%E6%82%89%E7%9A%84%E5%9C%BA%E6%99%AF%E8%AF%B4%E8%B5%B7-%F0%9F%93%84"><span class="toc-number">1.</span> <span class="toc-text">先从一个熟悉的场景说起 📄</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Git-%E6%98%AF%E4%BB%80%E4%B9%88-%F0%9F%8E%AE"><span class="toc-number">2.</span> <span class="toc-text">Git 是什么 🎮</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%93%E5%BA%93%EF%BC%9A%E5%B8%A6%E2%80%9C%E6%97%B6%E5%85%89%E6%9C%BA%E2%80%9D%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9"><span class="toc-number">2.1.</span> <span class="toc-text">仓库：带“时光机”的文件夹</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%98%E6%A1%A3%E5%89%8D%E7%9A%84%E2%80%9C%E8%A3%85%E7%AE%B1%E2%80%9D%EF%BC%9A%E4%B8%89%E4%B8%AA%E5%8C%BA%E5%9F%9F"><span class="toc-number">2.2.</span> <span class="toc-text">存档前的“装箱”：三个区域</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%A0%E4%B8%AA%E5%9F%BA%E7%A1%80%E5%91%BD%E4%BB%A4%EF%BC%8C%E7%9F%A5%E9%81%93%E6%84%8F%E6%80%9D%E5%B0%B1%E8%A1%8C"><span class="toc-number">2.3.</span> <span class="toc-text">几个基础命令，知道意思就行</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E7%94%A8-AI-%E5%86%99%E4%BB%A3%E7%A0%81%EF%BC%8C%E6%9B%B4%E9%9C%80%E8%A6%81-Git-%F0%9F%A4%96"><span class="toc-number">3.</span> <span class="toc-text">为什么用 AI 写代码，更需要 Git 🤖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GitHub-%E6%98%AF%E4%BB%80%E4%B9%88-%E2%98%81%EF%B8%8F"><span class="toc-number">4.</span> <span class="toc-text">GitHub 是什么 ☁️</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Git-%E5%92%8C-GitHub-%E4%B8%8D%E6%98%AF%E4%B8%80%E5%9B%9E%E4%BA%8B"><span class="toc-number">4.1.</span> <span class="toc-text">Git 和 GitHub 不是一回事</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%94%A8-GitHub"><span class="toc-number">4.2.</span> <span class="toc-text">为什么要用 GitHub</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E5%9C%B0%E4%BB%93%E5%BA%93%E5%92%8C%E8%BF%9C%E7%A8%8B%E4%BB%93%E5%BA%93-%F0%9F%94%84"><span class="toc-number">5.</span> <span class="toc-text">本地仓库和远程仓库 🔄</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93-%F0%9F%93%9D"><span class="toc-number">6.</span> <span class="toc-text">小结 📝</span></a></li></ol></div></div><div class="card-widget card-post-series"><div class="item-headline"><i class="fa-solid fa-layer-group"></i><span>系列文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></div></div></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-3/" title="Git 与 GitHub 入门（三）：多人协作、分支与 PR">Git 与 GitHub 入门（三）：多人协作、分支与 PR</a><time datetime="2026-12-13T12:20:00.000Z" title="发表于 2026-12-13 20:20:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-2/" title="Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库">Git 与 GitHub 入门（二）：GitHub 账号、组织与仓库</a><time datetime="2026-12-13T12:10:00.000Z" title="发表于 2026-12-13 20:10:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/git-github-1/" title="Git 与 GitHub 入门（一）：Git 和 GitHub 是什么">Git 与 GitHub 入门（一）：Git 和 GitHub 是什么</a><time datetime="2026-12-13T12:00:00.000Z" title="发表于 2026-12-13 20:00:00">2026-12-13</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/monorepo-github-actions/" title="从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署">从 Jenkins 到 GitHub Actions：我的 Monorepo 怎么按需部署</a><time datetime="2026-12-03T16:00:00.000Z" title="发表于 2026-12-04 00:00:00">2026-12-04</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/ai-video-doubao/" title="零基础学AI视频（六）：用豆包生成第一条视频">零基础学AI视频（六）：用豆包生成第一条视频</a><time datetime="2026-11-14T02:00:00.000Z" title="发表于 2026-11-14 10:00:00">2026-11-14</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2019 - 2026 By Simon</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.outerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}</body></html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        if (typeof svg === 'string') {
+          openSvgInNewTab({ source: svg, initViewBox })
+          return
+        }
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+
+    // Avoid binding multiple times on themeChange/pjax
+    if (wrap.__mermaidGestureBound) return
+    wrap.__mermaidGestureBound = true
+
+    // Helper: map client (viewport) coordinate -> viewBox coordinate
+    const clientToViewBox = (clientX, clientY) => {
+      const rect = svg.getBoundingClientRect()
+      const vb = wrap.__mermaidCurViewBox || getSvgViewBox(svg)
+      const x = vb[0] + (clientX - rect.left) * (vb[2] / rect.width)
+      const y = vb[1] + (clientY - rect.top) * (vb[3] / rect.height)
+      return { x, y, rect, vb }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      startCenter: null
+    }
+
+    const clampVb = vb => {
+      const init = wrap.__mermaidInitViewBox || vb
+      const minW = init[2] * 0.1
+      const maxW = init[2] * 10
+      const minH = init[3] * 0.1
+      const maxH = init[3] * 10
+      vb[2] = clamp(vb[2], minW, maxW)
+      vb[3] = clamp(vb[3], minH, maxH)
+      return vb
+    }
+
+    const setCurVb = vb => {
+      vb = clampVb(vb)
+      wrap.__mermaidCurViewBox = vb
+      setSvgViewBox(svg, vb)
+    }
+
+    const onPointerDown = e => {
+      // Allow only primary button for mouse
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      if (state.pointers.size === 1) {
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        state.startCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+      // Pan with 1 pointer
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = [...state.pointers.values()][0]
+        const prev = { x: e.clientX - e.movementX, y: e.clientY - e.movementY }
+        // movementX/Y unreliable on touch, compute from stored last position
+        const last = wrap.__mermaidLastSinglePointer || p
+        const dxClient = p.x - last.x
+        const dyClient = p.y - last.y
+        wrap.__mermaidLastSinglePointer = p
+
+        const { rect } = clientToViewBox(p.x, p.y)
+        const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+        const dx = dxClient * (vb[2] / rect.width)
+        const dy = dyClient * (vb[3] / rect.height)
+        setCurVb([vb[0] - dx, vb[1] - dy, vb[2], vb[3]])
+        return
+      }
+
+      // Pinch zoom with 2 pointers
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist // dist bigger => zoom in (viewBox smaller)
+
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const centerClient = { x: cx, y: cy }
+
+        const pxy = clientToViewBox(centerClient.x, centerClient.y)
+        const cpx = pxy.x
+        const cpy = pxy.y
+
+        const vb = zoomAtPoint(state.startVb, factor, cpx, cpy)
+        setCurVb(vb)
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+        state.startCenter = null
+        wrap.__mermaidLastSinglePointer = null
+      } else if (state.pointers.size === 1) {
+        // reset single pointer baseline to avoid jump
+        wrap.__mermaidLastSinglePointer = [...state.pointers.values()][0]
+      }
+    }
+
+    // Wheel zoom (mouse/trackpad)
+    const onWheel = e => {
+      // ctrlKey on mac trackpad pinch; we treat both as zoom
+      e.preventDefault()
+      const delta = e.deltaY
+      const zoomFactor = delta > 0 ? 1.1 : 0.9
+      const { x, y } = clientToViewBox(e.clientX, e.clientY)
+      const vb = (wrap.__mermaidCurViewBox || getSvgViewBox(svg)).slice()
+      setCurVb(zoomAtPoint(vb, zoomFactor, x, y))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (!init) return
+      wrap.__mermaidCurViewBox = init.slice()
+      setSvgViewBox(svg, init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown)
+    svg.addEventListener('pointermove', onPointerMove)
+    svg.addEventListener('pointerup', onPointerUpOrCancel)
+    svg.addEventListener('pointercancel', onPointerUpOrCancel)
+    svg.addEventListener('wheel', onWheel, { passive: false })
+    svg.addEventListener('dblclick', onDblClick)
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+
+      // Clear old render (themeChange/pjax will rerun)
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      item.__mermaidGestureBound = false
+
+      const config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        attachMermaidViewerButton(item)
+      }
+
+
+      // mermaid v9 and v10 compatibility
+      typeof renderFn === 'string' ? renderMermaid(renderFn) : renderFn.then(({ svg }) => renderMermaid(svg))
+    })
+  }
+
+  const codeToMermaid = () => {
+    const codeMermaidEle = document.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    if (true) codeToMermaid()
+    const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
